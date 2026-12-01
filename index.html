@@ -1189,8 +1189,8 @@
     const incidentPanels = [
       { speaker: "사무소의 오후", line: "미스터 아이는 따뜻한 차를 마시며 한가로운 오후를 보내고 있었어요.", art: "미스터 아이가 탐정 사무소 의자에 기대어 찻잔을 들고 있다.", duration: 5000, sound: "sound/02_incident/incident_chirp.mp3" },
       { speaker: "민철", line: "탐정님!", art: "민철이 사무소 문을 급히 밀치고 들어온다.", duration: 3500, sound: "sound/02_incident/incident_door_burst.mp3" },
-      { speaker: "미스터 아이", line: "무슨 일이시죠?", art: "미스터 아이가 의자에서 벌떡 일어나 민철을 바라본다.", duration: 4000 },
-      { speaker: "민철", line: "나희의 집에 강도가 들은 것 같아요!", art: "민철이 미스터 아이에게 열린 현관문 사진을 보여준다.", duration: 5500 },
+      { speaker: "미스터 아이", line: "무슨 일이시죠?", art: "미스터 아이가 의자에서 벌떡 일어나 민철을 바라본다.", duration: 4000, sound: "sound/02_incident/incident_robot_question.wav" },
+      { speaker: "민철", line: "나희의 집에 강도가 들은 것 같아요!", art: "민철이 미스터 아이에게 열린 현관문 사진을 보여준다.", duration: 5500, sound: "sound/02_incident/incident_child_report.wav" },
       { speaker: "미스터 아이", line: "…!", art: "미스터 아이가 서둘러 탐정 코트를 입고 모자를 챙긴다.", duration: 3500, sound: "sound/02_incident/incident_coat_swish.mp3" },
       { speaker: "미스터 아이", line: "가시죠!", art: "사무소 입구가 멀리 보이는 길에서 미스터 아이가 질주한다. 손을 잡은 민철은 속도에 몸이 공중으로 들려 어지러워한다.", duration: 4000, sound: "sound/02_incident/incident_dash.mp3" }
     ];
@@ -1225,6 +1225,45 @@
     let comicNextLayer;
     let comicRenderRequest = 0;
     let comicLoading = false;
+    const comicMusicTracks = new Map(Object.entries({
+      incidentOpening: "sound/02_incident/incident_bgm_01.mp3",
+      incidentReport: "sound/02_incident/incident_bgm_02.mp3",
+      incidentDeparture: "sound/02_incident/incident_bgm_03.mp3",
+      investigation: "sound/03_investigation/investigation_comic_bgm.mp3"
+    }).map(([key, src]) => {
+      const music = new Audio(src);
+      music.preload = "auto";
+      music.loop = true;
+      music.volume = .4;
+      return [key, music];
+    }));
+    let activeComicMusic;
+
+    function stopComicMusic() {
+      if (!activeComicMusic) return;
+      activeComicMusic.pause();
+      activeComicMusic.currentTime = 0;
+      activeComicMusic = undefined;
+    }
+
+    function playComicMusic() {
+      const layer = comicCurrentLayer;
+      let key;
+      if (!byId("incident").hidden && layer) {
+        if (layer.chapter === "investigation") key = "investigation";
+        if (layer.chapter === "incident") {
+          if (layer.index === 0) key = "incidentOpening";
+          else if (layer.index >= 2 && layer.index <= 3) key = "incidentReport";
+          else if (layer.index >= 4) key = "incidentDeparture";
+        }
+      }
+      const nextMusic = comicMusicTracks.get(key);
+      if (activeComicMusic !== nextMusic) {
+        stopComicMusic();
+        activeComicMusic = nextMusic;
+      }
+      if (activeComicMusic?.paused) void activeComicMusic.play().catch(() => {});
+    }
 
     function createComicLayer(panels, chapter, index) {
       const element = document.createElement("div");
@@ -1330,6 +1369,7 @@
       comicLoading = false;
       status.hidden = true;
       const panel = panels[index];
+      playComicMusic();
       stopComicSound();
       activeComicSound = comicSounds.get(panel.sound);
       if (activeComicSound) void activeComicSound.play().catch(() => {});
@@ -1355,6 +1395,7 @@
     }
 
     function startComic(panels, chapter, title) {
+      stopComicMusic();
       cancelComicLoading();
       comicCurrentLayer?.element.remove();
       comicCurrentLayer = undefined;
@@ -1515,6 +1556,8 @@
     }
     document.addEventListener("pointerdown", playEndingMusic);
     document.addEventListener("keydown", playEndingMusic);
+    document.addEventListener("pointerdown", playComicMusic);
+    document.addEventListener("keydown", playComicMusic);
 
     function playTitleMusic() {
       if (!titleScreen.hidden && titleMusic.paused) void titleMusic.play().catch(() => {});
@@ -1525,7 +1568,10 @@
     playTitleMusic();
 
     function showScreen(id) {
-      if (id !== "incident") cancelComicLoading();
+      if (id !== "incident") {
+        cancelComicLoading();
+        stopComicMusic();
+      }
       stopComicSound();
       byId("incident").removeAttribute("data-fading");
       if (id !== "intro") {
