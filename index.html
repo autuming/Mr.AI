@@ -24,7 +24,14 @@
       --rust: #9b3a26;
       --gold: #eec66d;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    img, svg, canvas, video, object { user-select: none; -webkit-user-select: none; }
+    button[data-fiber-tool][draggable="true"] { -webkit-user-drag: element; }
     [hidden] { display: none !important; }
     body {
       margin: 0;
@@ -417,9 +424,14 @@
     .clue-discovery {
       width: min(32rem, 90vw); max-height: 90dvh; padding: 1.5rem;
       border: 2px solid #ad7541; border-radius: 1rem;
-      background: #fff4dc; color: #3b2518; text-align: center;
+      background: linear-gradient(#795039e8, #533421f0), url("resources/img/detective-paper.png") center / 22rem;
+      color: #fff1d8; text-align: center; box-shadow: 0 .65rem 2rem #42251155;
     }
-    .clue-discovery::backdrop { background: #24170e99; }
+    .clue-discovery::backdrop { background: #3e261ca6; }
+    .clue-discovery:not([data-phase="reveal"]) { padding-top: 3.5rem; border-color: #c49e70; border-radius: .85rem; }
+    .clue-discovery h2 { font-size: clamp(1.25rem, 4vw, 2rem); }
+    .clue-discovery .clue-discovery-logo { font-size: clamp(2rem, 7vw, 4rem); }
+    .clue-discovery button:focus-visible { outline: 2px solid #f2c983; outline-offset: 3px; }
     .clue-discovery[data-phase="reveal"] { border: 0; background: transparent; }
     .clue-discovery-logo {
       display: inline-block; margin: 0; padding: .45em .8em;
@@ -434,15 +446,26 @@
       from { opacity: 0; transform: scale(.45) rotate(-8deg); }
       to { opacity: 1; transform: scale(1) rotate(-3deg); }
     }
+    .mincheol-guide::before { content: ""; float: left; width: 3rem; height: 3rem; margin-right: .55rem; border-radius: 50%; background: url("resources/img/character-lineup.png") 49% 13% / 380% auto; }
+    .mincheol-guide { display: flow-root; text-align: left; cursor: pointer; }
+    .mincheol-guide strong, .mincheol-guide [aria-live], .mincheol-guide small { display: block; }
+    .camera-preview .mincheol-guide, .fingerprint-board .mincheol-guide { display: flow-root; cursor: pointer; }
+    .extra-minicheol-guide { position: absolute; inset: 0; z-index: 4; display: grid; align-items: end; padding: .75rem; background: #38231755; }
+    .extra-minicheol-guide button { text-align: left; padding: .75rem; background: #fff2cf; color: #39271b; }
+    #extra-mincheol-line { white-space: pre-line; }
+    .clue-discovery:has(#extra-mincheol-guide[data-focus-tools]:not([hidden])) .fiber-tools {
+      position: relative; z-index: 5; pointer-events: none;
+      outline: 2px solid #f2c983; outline-offset: 4px; border-radius: .35rem;
+      box-shadow: 0 0 1rem #f2c98388;
+    }
     .fiber-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-block: .75rem; }
-    .fiber-tools button { font-size: 1.35rem; padding: .3rem; cursor: grab; }
+    .fiber-tools button { display: grid; place-items: center; font-size: 2.025rem; padding: .45rem; cursor: grab; background: #fff0d4; border-color: #c49e70; color: #895a3c; }
+    .fiber-tools button svg { width: 1em; height: 1em; pointer-events: none; }
     .fiber-tools button:disabled { opacity: .45; cursor: default; }
     .fiber-board { display: grid; place-items: center; min-height: 12rem; border: 2px dashed #ad7541; border-radius: .6rem; background: #f1d5ac; }
     .fiber-board img { width: 5rem; border-radius: .4rem; }
-    .fiber-board[data-step="1"] img, .fiber-board[data-step="2"] img { width: min(100%, 11rem); }
+    .fiber-board:not([data-step="0"]) img { width: min(100%, 24rem); }
     .fiber-board[data-step="2"] img { outline: .25rem solid #fff6e5; }
-    .fiber-pixels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 19rem); }
-    .fiber-pixels span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #fff4dc88; color: #fff; font: .65rem/1.1 system-ui; white-space: pre-line; }
     .fingerprint-board {
       position: relative; width: min(100%, 53dvh); margin: .5rem auto;
       border-radius: .6rem; overflow: hidden; cursor: crosshair;
@@ -450,7 +473,7 @@
     .fingerprint-board img { display: block; width: 100%; height: auto; }
     .clue-discovery[data-phase="footprint"] {
       width: min(44rem, 94vw); padding-top: 3rem;
-      background: linear-gradient(#64402bea, #64402bea), url("resources/img/detective-paper.png") center / 22rem;
+      background: linear-gradient(#795039e8, #533421f0), url("resources/img/detective-paper.png") center / 22rem;
       color: #fff1d8;
     }
     .footprint-close { position: absolute; top: .45rem; right: .55rem; width: 2.45rem; height: 2.45rem; padding: 0; border: 0; background: transparent; }
@@ -469,7 +492,7 @@
       border: 1px solid #563620; border-radius: .15rem;
       background: repeating-linear-gradient(90deg, #563620 0 1px, transparent 1px .45rem) top / 100% 42% no-repeat, #ffd36c;
     }
-    .footprint-data { margin: 0; text-align: left; }
+    .footprint-data { margin: 0; padding: .65rem; text-align: left; background: #f8e7c7; color: #39271b; border: 1px solid #b08863; border-radius: .45rem; }
     .footprint-data dt { font-weight: bold; }
     .footprint-data dd { margin: .2rem 0 .8rem; }
     .footprint-selection { position: absolute; border: 2px dashed #6d4224; background: #fff3cb55; pointer-events: none; }
@@ -483,10 +506,14 @@
     .fingerprint-point[data-fork] { border-color: #b23128; }
     .fingerprint-guide {
       position: absolute; inset: auto .5rem .5rem; padding: .55rem;
-      border-radius: .45rem; background: #563620; color: #fff4dc;
+      border: 1px solid #b08863; border-radius: .45rem; background: #f8e7c7; color: #39271b;
     }
     .fingerprint-guide small { display: block; margin-top: .25rem; }
-    .clue-discovery[data-phase="fingerprint-guide"] { cursor: pointer; }
+    #fingerprint-guide-line { white-space: pre-line; }
+    .fingerprint-examples { display: flex; justify-content: center; gap: .65rem; margin-top: .4rem; }
+    .fingerprint-examples span { display: grid; justify-items: center; }
+    .fingerprint-examples svg { width: 4rem; height: 2rem; background: #fff4dc; border-radius: .25rem; }
+
     .clue-success {
       position: fixed; inset: 0; width: 100%; height: 100%;
       max-width: none; max-height: none; margin: 0; padding: 0;
@@ -651,6 +678,11 @@
     .camera-progress, .camera-reply { margin: 0; text-align: center; font-size: .9rem; }
     .camera-progress { position: absolute; inset: 0 0 auto; }
     .camera-reply { position: absolute; z-index: 1; inset: auto .2rem 5%; pointer-events: none; }
+    .detective-reply, .camera-reply {
+      word-break: keep-all;
+      overflow-wrap: normal;
+      text-wrap: pretty;
+    }
     .camera-preview .camera-guide {
       position: absolute; z-index: 1; inset: auto .3rem .3rem;
       margin: 0; flex-wrap: wrap; box-shadow: 0 .15rem .4rem #211a1680;
@@ -661,27 +693,8 @@
     .camera-game[data-guide="1"] .camera-frame,
     .camera-game[data-guide="2"] .camera-audio,
     .camera-game[data-guide="3"] .camera-learner { outline: 2px solid #f2c983; outline-offset: 3px; border-radius: .35rem; }
-    .camera-game[data-guide="3"] .camera-learner::before,
-    .camera-game[data-guide="3"] .camera-learner::after {
-      position: absolute; z-index: 1; left: 44%; width: 28%; aspect-ratio: 1; content: "";
-      border: 1px solid #e9b36b; border-radius: .25rem; pointer-events: none;
-    }
-    .camera-game[data-guide="3"] .camera-learner::before {
-      top: 27%;
-      background: #50372b var(--cam-image, url("resources/homecam/homecam-camera-view.png")) no-repeat var(--cam-x) var(--cam-y) / var(--cam-size, 300% 400%);
-    }
-    .camera-game[data-guide="3"] .camera-learner::after {
-      top: 51%; aspect-ratio: 2 / 1;
-      background: repeating-linear-gradient(90deg, #5b4432 0 4px, #e7b872 4px 6px);
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .camera-game[data-guide="3"] .camera-learner::before,
-      .camera-game[data-guide="3"] .camera-learner::after { animation: camera-demo 1.1s ease-in both; }
-      @keyframes camera-demo {
-        from { transform: translateX(-420%); opacity: 1; }
-        to { transform: translate(0, -25%) scale(.28); opacity: 0; }
-      }
-    }
+    #camera-guide-line { white-space: pre-line; }
+    .camera-demo { position: fixed; z-index: 6; pointer-events: none; margin: 0; }
     .camera-ghost {
       position: fixed; z-index: 2; width: 5rem; aspect-ratio: 4 / 3;
       transform: translate(-50%, -50%); pointer-events: none; border: 1px solid #e9b36b; border-radius: .4rem;
@@ -775,14 +788,20 @@
       display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
       padding: 0; border: 0; border-radius: 50%; background: transparent;
     }
-    .camera-close img { display: block; width: 100%; height: 100%; }
+    .clue-discovery .camera-close, .camera-heading .camera-close {
+      display: grid; place-items: center; flex: 0 0 auto;
+      width: 2.75rem; height: 2.75rem; min-width: 2.75rem; min-height: 0;
+      aspect-ratio: 1 / 1; padding: 0; border: 0; border-radius: 50%;
+      background: transparent;
+    }
+    .camera-close img { display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 50%; }
     .camera-close:hover img { filter: brightness(1.15); }
     .camera-close:focus-visible { outline: 2px solid #fff1d8; outline-offset: 2px; }
     .camera-game .camera-transcript { color: #fff1d8; }
     .camera-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(.4rem, 2vw, 1.15rem); }
     .camera-recording, .camera-learning { display: grid; align-content: start; gap: .55rem; min-width: 0; }
     .camera-game input { display: block; width: 100%; margin: .2rem 0; accent-color: #a85d37; }
-    .camera-game[data-guide] { cursor: pointer; }
+
     .camera-timeline label, .camera-audio h3 { font-size: .88rem; }
     .camera-still {
       display: block; width: 100%; aspect-ratio: 5 / 3; padding: 0; touch-action: none; cursor: grab;
@@ -856,6 +875,11 @@
 
     <section id="intro" class="hero" aria-labelledby="intro-title">
       <audio id="title-bgm" src="sound/title_bgm.mp3" autoplay loop preload="auto"></audio>
+      <audio id="investigation-bgm" src="sound/03_investigation/investigation_bgm.mp3" loop preload="auto"></audio>
+      <audio id="minigame-bgm" src="sound/03_investigation/minigame_bgm.mp3" loop preload="auto"></audio>
+      <audio id="ending-bgm" src="sound/04_case_complete/ending_bgm.mp3" loop preload="auto"></audio>
+      <audio id="minigame-start" src="sound/03_investigation/minigame_start.mp3" preload="auto"></audio>
+      <audio id="minigame-success" src="sound/03_investigation/minigame_success.mp3" preload="auto"></audio>
       <div class="title-scene">
         <img class="hero-art" src="resources/img/title-office.png" width="1536" height="1024" alt="미스터 아이가 책상 위 단서를 돋보기로 살피는 동안, 민철이 증거를 한아름 안고 탐정 사무소에 들어온다.">
         <div class="title-logo">
@@ -970,34 +994,39 @@
       </div>
       <dialog id="clue-discovery" class="clue-discovery" aria-label="단서 분석">
         <h2 id="clue-discovery-logo" class="clue-discovery-logo">단서 발견!</h2>
+        <div id="extra-mincheol-guide" class="extra-minicheol-guide" hidden><button id="extra-mincheol-next" class="mincheol-guide" type="button"><strong>민철</strong><span id="extra-mincheol-line" aria-live="polite"></span><small>안내창을 눌러 계속</small></button></div>
         <div id="fiber-game" hidden>
           <h2 id="fiber-title" tabindex="-1">천 조각 데이터화</h2>
           <div id="fiber-tools" class="fiber-tools" aria-label="천 조각 분석 도구">
-            <button type="button" draggable="true" data-fiber-tool="zoom" aria-label="돋보기" title="돋보기">🔍</button>
+            <button type="button" draggable="true" data-fiber-tool="zoom" aria-label="돋보기" title="돋보기"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9"/></svg></button>
             <button type="button" draggable="true" data-fiber-tool="pixel" aria-label="픽셀" title="픽셀">▦</button>
             <button type="button" draggable="true" data-fiber-tool="numbers" aria-label="RGB 숫자 격자" title="RGB 숫자 격자">▦¹²</button>
-            <button type="button" draggable="true" data-fiber-tool="photo" aria-label="사진" title="사진">📷</button>
+            <button type="button" draggable="true" data-fiber-tool="photo" aria-label="사진" title="사진"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h6l3-4h6l3 4h6v19H4Z"/><circle cx="16" cy="18" r="6"/></svg></button>
           </div>
           <div id="fiber-board" class="fiber-board">
             <img id="fiber-image" src="resources/img/fiber-analysis.png" alt="소파에서 찾은 남색 천 조각" draggable="false">
-            <div id="fiber-pixels" class="fiber-pixels" hidden></div>
+
           </div>
           <p id="fiber-reply" role="status"></p>
-          <button id="fiber-close" type="button">방으로 돌아가기</button>
+          <button id="fiber-close" class="footprint-close camera-close" type="button" aria-label="천 조각 데이터화 닫기"><img src="resources/homecam/homecam-close.png" alt=""></button>
         </div>
         <div id="fingerprint-game" hidden>
           <h2 id="fingerprint-title" tabindex="-1">지문 끝점과 분기점</h2>
           <div id="fingerprint-board" class="fingerprint-board">
             <img src="resources/img/fingerprint-minigame.png" width="1254" height="1254" draggable="false" alt="끝점과 분기점을 찾을 지문">
             <div id="fingerprint-points" aria-hidden="true"></div>
-            <div id="fingerprint-guide" class="fingerprint-guide">
+            <button id="fingerprint-guide" class="fingerprint-guide mincheol-guide" type="button"><strong>민철</strong>
               <span id="fingerprint-guide-line" aria-live="polite"></span>
-              <small>아무 곳이나 클릭해서 계속</small>
-            </div>
+              <span id="fingerprint-examples" class="fingerprint-examples" hidden>
+                <span><svg viewBox="0 0 64 32" role="img" aria-label="융선이 끝나는 지점"><path d="M8 16 Q24 8 45 16" fill="none" stroke="#432d22" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="16" r="6" fill="none" stroke="#1666a0" stroke-width="2"/></svg>끝점</span>
+                <span><svg viewBox="0 0 64 32" role="img" aria-label="융선이 두 갈래로 나뉘는 지점"><path d="M8 16 H32 M32 16 Q42 16 55 6 M32 16 Q42 16 55 26" fill="none" stroke="#432d22" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="16" r="6" fill="none" stroke="#b23128" stroke-width="2"/></svg>분기점</span>
+              </span>
+              <small>안내창을 눌러 계속</small>
+            </button>
           </div>
           <p id="fingerprint-progress" role="status"></p>
           <p id="fingerprint-reply" role="status"></p>
-          <button id="fingerprint-close" type="button">방으로 돌아가기</button>
+          <button id="fingerprint-close" class="footprint-close camera-close" type="button" aria-label="지문 분석 닫기"><img src="resources/homecam/homecam-close.png" alt=""></button>
         </div>
         <div id="footprint-game" hidden>
           <h2 id="footprint-title" tabindex="-1">발자국 재기</h2>
@@ -1047,10 +1076,10 @@
             </label>
             <div class="camera-preview">
               <button id="camera-frame" class="camera-frame" type="button" aria-pressed="false"></button>
-              <div id="camera-guide" class="camera-guide">
-                <p id="camera-guide-line" aria-live="polite"></p>
-                <small>아무 곳이나 클릭해서 계속</small>
-              </div>
+              <button id="camera-guide" class="camera-guide mincheol-guide" type="button"><strong>민철</strong>
+                <span id="camera-guide-line" aria-live="polite"></span>
+                <small>안내창을 눌러 계속</small>
+              </button>
             </div>
             <div class="camera-audio">
               <button id="camera-clip" class="camera-clip" type="button" aria-pressed="false" aria-describedby="camera-transcript"><span id="camera-clip-label"></span><span class="camera-wave" aria-hidden="true"></span></button>
@@ -1140,6 +1169,17 @@
 
     // 화면 전환과 수사 진행
     const byId = (id) => document.getElementById(id);
+    document.querySelectorAll("img, a, svg, canvas, video, object").forEach((element) => {
+      element.setAttribute("draggable", "false");
+    });
+    // Preserve intentional tool dragging; block native object/text dragging,
+    // including images created dynamically after initialization.
+    document.addEventListener("dragstart", (event) => {
+      if (!(event.target instanceof Element) ||
+          !event.target.matches('button[data-fiber-tool][draggable="true"]:not(:disabled)')) {
+        event.preventDefault();
+      }
+    }, true);
     const steps = [...document.querySelectorAll("[data-step]")];
 
     const incidentPanels = [
@@ -1160,12 +1200,12 @@
       { speaker: "민철", line: "네! 단서를 모아보겠습니다!", art: "민철이 미스터 아이를 향해 씩씩하게 경례한다.", duration: 4500, sound: "sound/03_investigation/investigation_salute.mp3" }
     ];
     const endingPanels = [
-      { speaker: "도윤", line: "죄송해요...! 제 여동생이 인형을 좋아해서 그만...", art: "도윤이 집 앞에 서서 눈물을 흘리며 사과한다.", duration: 5500 },
+      { speaker: "도윤", line: "죄송해요...! 제 여동생이 인형을 좋아해서 그만...", art: "도윤이 집 앞에 서서 눈물을 흘리며 사과한다.", duration: 5500, sound: "sound/04_case_complete/04CaseComplete_MansSobbing.wav" },
       { speaker: "도윤", line: "정말 죄송해요... 인형 다시 돌려드릴게요", art: "훌쩍이는 도윤이 나희에게 토끼 인형을 돌려준다.", duration: 5500 },
-      { speaker: "미스터 아이", line: "오늘도 무사히 사건을 해결했네요.", art: "나희가 기뻐하며 토끼 인형을 끌어안고, 뒤에서 민철과 미스터 아이가 흐뭇하게 바라본다.", duration: 5000 },
-      { speaker: "민철", line: "탐정님은 어떻게 단서를 학습하시는 것만으로 범인을 찾으실 수 있으신가요?", art: "민철이 미스터 아이를 바라보며 궁금한 표정으로 질문한다.", duration: 7000 },
-      { speaker: "미스터 아이", line: "호오... 저 같은 인공지능이 어떻게 학습하는지 궁금하신가요?", art: "미스터 아이가 흥미로운 표정으로 민철에게 되묻는다.", duration: 6500 },
-      { speaker: "미스터 아이", line: "이 곳에서 확인해보시죠!", art: "미스터 아이가 아래쪽의 강좌 버튼을 가리키고 민철이 깜짝 놀란다." }
+      { speaker: "미스터 아이", line: "오늘도 무사히 사건을 해결했네요.", art: "나희가 기뻐하며 토끼 인형을 끌어안고, 뒤에서 민철과 미스터 아이가 흐뭇하게 바라본다.", duration: 5000, sound: "sound/04_case_complete/04CaseComplete_GirlHappy.wav" },
+      { speaker: "민철", line: "탐정님은 어떻게 단서를 학습하시는 것만으로 범인을 찾으실 수 있으신가요?", art: "민철이 미스터 아이를 바라보며 궁금한 표정으로 질문한다.", duration: 7000, sound: "sound/04_case_complete/04CaseComplete_BoyFellCurios.wav" },
+      { speaker: "미스터 아이", line: "호오... 저 같은 인공지능이 어떻게 학습하는지 궁금하신가요?", art: "미스터 아이가 흥미로운 표정으로 민철에게 되묻는다.", duration: 6500, sound: "sound/04_case_complete/04CaseComplete_RobotCurios.wav" },
+      { speaker: "미스터 아이", line: "이 곳에서 확인해보시죠!", art: "미스터 아이가 아래쪽의 강좌 버튼을 가리키고 민철이 깜짝 놀란다.", sound: "sound/04_case_complete/04CaseComplete_BoyWow.wav" }
     ];
     const comicSounds = new Map();
     for (const panel of [...incidentPanels, ...investigationPanels, ...endingPanels]) {
@@ -1283,9 +1323,103 @@
     }
 
     let resultTimer;
+    const resultDetectedSounds = [1, 2, 3].map((number) => {
+      const sound = new Audio("sound/03_investigation/Detected_" + number + ".m4a");
+      sound.preload = "auto";
+      sound.volume = .7;
+      return sound;
+    });
+    function stopResultSounds() {
+      resultDetectedSounds.forEach((sound) => {
+        sound.pause();
+        sound.currentTime = 0;
+      });
+    }
     const titleMusic = byId("title-bgm");
+    const investigationMusic = byId("investigation-bgm");
+    const minigameMusic = byId("minigame-bgm");
+    const endingMusic = byId("ending-bgm");
+    const minigameStartSound = byId("minigame-start");
+    const clueErrorSound = new Audio("sound/03_investigation/clue_error.mp3");
+    clueErrorSound.preload = "auto";
+    clueErrorSound.volume = .7;
+    function playClueErrorSound() {
+      clueErrorSound.pause();
+      clueErrorSound.currentTime = 0;
+      void clueErrorSound.play().catch(() => {});
+    }
+    let minigameAudioPhase = "idle";
     const titleScreen = byId("intro");
     titleMusic.volume = .55;
+    investigationMusic.volume = .4;
+    minigameMusic.volume = .4;
+    endingMusic.volume = .4;
+    minigameStartSound.volume = .7;
+    minigameStartSound.addEventListener("ended", () => {
+      if (minigameAudioPhase !== "intro") return;
+      minigameAudioPhase = "music";
+      playInvestigationMusic();
+    });
+    minigameStartSound.addEventListener("error", () => {
+      if (minigameAudioPhase !== "intro") return;
+      minigameAudioPhase = "music";
+      playInvestigationMusic();
+    });
+
+    function playInvestigationMusic() {
+      if (byId("clue-success").open) {
+        minigameAudioPhase = "success";
+        investigationMusic.pause();
+        minigameStartSound.pause();
+        minigameStartSound.currentTime = 0;
+        minigameMusic.pause();
+        minigameMusic.currentTime = 0;
+        return;
+      }
+      const investigating = !byId("game").hidden;
+      const playingMinigame = Boolean(document.querySelector("#camera-game[open], #clue-discovery[open], #clue-success[open]"));
+      if (investigating && playingMinigame) {
+        investigationMusic.pause();
+        if (minigameAudioPhase === "idle") {
+          minigameAudioPhase = "intro";
+          minigameStartSound.currentTime = 0;
+        }
+        if (minigameAudioPhase === "intro") {
+          if (minigameStartSound.paused) void minigameStartSound.play().catch(() => {});
+        } else if (minigameMusic.paused) {
+          void minigameMusic.play().catch(() => {});
+        }
+        return;
+      }
+      minigameAudioPhase = "idle";
+      minigameStartSound.pause();
+      minigameStartSound.currentTime = 0;
+      minigameMusic.pause();
+      minigameMusic.currentTime = 0;
+      if (investigating) {
+        if (investigationMusic.paused) void investigationMusic.play().catch(() => {});
+      } else {
+        investigationMusic.pause();
+      }
+    }
+    const minigameMusicObserver = new MutationObserver(playInvestigationMusic);
+    for (const id of ["camera-game", "clue-discovery", "clue-success"]) {
+      minigameMusicObserver.observe(byId(id), { attributes: true, attributeFilter: ["open"] });
+    }
+    document.addEventListener("pointerdown", playInvestigationMusic);
+    document.addEventListener("keydown", playInvestigationMusic);
+
+    function playEndingMusic() {
+      const comicScreen = byId("incident");
+      if (!comicScreen.hidden && comicScreen.dataset.chapter === "ending") {
+        if (endingMusic.paused) void endingMusic.play().catch(() => {});
+      } else {
+        endingMusic.pause();
+        endingMusic.currentTime = 0;
+      }
+    }
+    document.addEventListener("pointerdown", playEndingMusic);
+    document.addEventListener("keydown", playEndingMusic);
 
     function playTitleMusic() {
       if (!titleScreen.hidden && titleMusic.paused) void titleMusic.play().catch(() => {});
@@ -1305,6 +1439,7 @@
       clearTimeout(comicTimer);
       clearSkipHold();
       clearTimeout(resultTimer);
+      stopResultSounds();
       document.body.classList.toggle("title-open", id === "intro");
       document.body.classList.toggle("comic-open", id === "incident");
       document.body.classList.toggle("house-open", id === "game" && !byId("house-view").hidden);
@@ -1317,6 +1452,15 @@
       }
       byId(id + "-title").focus();
       if (id === "intro") playTitleMusic();
+      if (id === "game") {
+        playInvestigationMusic();
+      } else {
+        investigationMusic.pause();
+        investigationMusic.currentTime = 0;
+        minigameMusic.pause();
+        minigameMusic.currentTime = 0;
+      }
+      playEndingMusic();
     }
 
     const suspectCards = caseFile.suspects.map(([name, height, weight, shoe, navyMask], index) => {
@@ -1453,13 +1597,56 @@
       { scene: "해가 기울고 비어 있는 현관", caption: "[조용한 실내]", file: "sound/03_investigation/homecam-room-tone.wav" },
       { scene: "현관문을 열고 집 안으로 들어오는 나희의 얼굴이 보이는 장면", caption: "어? 현관문이 왜 열려 있지?", audioDescription: "돌아온 나희가 열린 문을 보고 놀라는 목소리예요.", file: "sound/03_investigation/homecam-voice-10.wav" }
     ];
+    const cameraReplies = [
+      {
+        image: "영상 속에서는 빈 현관만 보이네요... 범인은 어디에도 없어요.",
+        audio: "조용하네요... 범인의 목소리는 어디에 있는거죠?"
+      },
+      {
+        image: "영상 속에는 고양이만 보이네요... 귀엽지만 범인과는 연관이 없어보여요...",
+        audio: "고양이가 귀여운 소리를 내지만... 저희는 범인의 목소리를 찾아야해요."
+      },
+      {
+        image: "외출하는 나희의 모습만 보이네요... 범인은 어디에 있는걸까요?",
+        audio: "나희가 문을 나서는 소리네요... 범인의 목소리는 어디에 있는걸까요?"
+      },
+      {
+        image: "아무도 없는 현관문 영상이네요... 범인은 어디에도 보이지 않아요.",
+        audio: "범인이 범행 전에 집을 살피는 소리네요! 범인의 목소리에 대한 데이터를 수집할 수 있었어요!"
+      },
+      {
+        image: "누군가 들어오려고 하는 것 같아요. 하지만 아직 아무도 보이지 않네요...",
+        audio: "단순히 문이 열리는 소리네요... 범인의 목소리를 찾아주세요."
+      },
+      {
+        image: "영상 속에 범인이 있네요! 용의자와 대조해볼 수 있는 데이터를 수집했어요!",
+        audio: "누군가의 발소리네요... 범인의 발소리일까요?"
+      },
+      {
+        image: "범인이 토끼를 가져가네요! 더 범인을 찾기 위한 정확한 데이터를 수집했어요!",
+        audio: "누군가 빠르게 뛰어다니느 소리네요. 하지만 범인의 발소리인지 확인할 수 없어요."
+      },
+      {
+        image: "범인은 이미 현장을 빠져나갔어요... 이 영상으로는 범인과 관련된 데이터를 수집할 수 없어요.",
+        audio: "범인의 목소리가 담겨있는 데이터군요! 잘하셨어요!"
+      },
+      {
+        image: "범인은 현장을 빠져나간지 한참되었어요... 이 영상으로는 범인과 관련된 데이터를 수집할 수 없어요.",
+        audio: "범인이 나갔으니, 이제 이 데이터로는 범인을 특정 지을 수 없겠어요."
+      },
+      {
+        image: "이미 한참 전에 범인이 나간 영상이에요... 이런 영상으로는 범인의 데이터를 수집할 수 없어요.",
+        audio: "나희의 목소리군요. 이제는 범인의 목소리를 찾을 수 없겠어요..."
+      }
+    ];
     const cameraReferenceIndex = cameraRecords.findIndex((record) => record.referenceFrame);
     const cameraEvidenceTotal = cameraRecords.filter((record) => record.evidence).length;
     const cameraGuide = [
-      "스크롤바를 이용해 장면을 확인해요.",
-      "범인이 찍힌 장면을 찾아요.",
-      "범인의 목소리를 찾아요.",
-      "찾은 데이터를 미스터 아이에게 학습시켜요"
+      "홈캠에는 사건의 진행 현황이 녹화되어 있어요!\n하지만 이대로는 탐정님께서 단서를 학습하시기 어려울 수 있어요...",
+      "상단의 스크롤바를 이용해 녹화된 장면을 확인해요!",
+      "녹화된 장면 속에서 범인이 보인다면,\n녹화된 장면을 탐정님께 드래그 앤 드랍해서 학습시켜요.",
+      "범인의 목소리가 녹화된 사운드 데이터도 탐정님께 드래그앤 드랍해서 학습시켜요.",
+      "이렇게 학습된 데이터는 탐정님께서 범인을 찾는데 크게 도움이 될거에요!"
     ];
     const cameraGame = byId("camera-game");
     const cameraTime = byId("camera-time");
@@ -1468,6 +1655,27 @@
     const cameraFrame = byId("camera-frame");
     const cameraClip = byId("camera-clip");
     const cameraSound = new Audio();
+    const cameraEffects = Object.fromEntries(Object.entries({
+      drag: "homecam_drag.m4a",
+      drop: "homecam_drop.m4a",
+      rewind: "homecam_rewind.m4a",
+      analysis: "homecam_analysis.mp3"
+    }).map(([name, file]) => {
+      const sound = new Audio("sound/03_investigation/" + file);
+      sound.preload = "auto";
+      sound.volume = .7;
+      sound.loop = name === "analysis";
+      return [name, sound];
+    }));
+    function stopCameraEffect(name) {
+      cameraEffects[name].pause();
+      cameraEffects[name].currentTime = 0;
+    }
+    function playCameraEffect(name) {
+      stopCameraEffect(name);
+      void cameraEffects[name].play().catch(() => {});
+    }
+    let cameraRenderedIndex;
     const cameraLearned = new Set();
     let cameraToken;
     let cameraSelection;
@@ -1475,6 +1683,50 @@
     let cameraDraggedSource;
     let cameraTimer;
     let cameraGuideIndex;
+    let cameraGuideTimers = [];
+    let cameraDemo;
+
+    function clearCameraDemo() {
+      cameraGuideTimers.forEach((timer) => clearTimeout(timer));
+      cameraGuideTimers = [];
+      cameraDemo?.remove();
+      cameraDemo = undefined;
+    }
+
+    function previewCameraRecord(index) {
+      cameraTime.value = String(index);
+      renderCamera();
+    }
+
+    function animateCameraDrop(source, index) {
+      previewCameraRecord(index);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const start = source.getBoundingClientRect();
+      const target = cameraLearner.getBoundingClientRect();
+      const card = source.cloneNode(true);
+      card.removeAttribute("id");
+      card.querySelectorAll("[id]").forEach((child) => child.removeAttribute("id"));
+      card.setAttribute("aria-hidden", "true");
+      card.inert = true;
+      card.classList.add("camera-demo");
+      const width = Math.min(start.width, 100);
+      Object.assign(card.style, {
+        left: start.left + (start.width - width) / 2 + "px",
+        top: start.top + (start.height - (source === cameraFrame ? width : start.height)) / 2 + "px",
+        width: width + "px",
+        height: (source === cameraFrame ? width : start.height) + "px"
+      });
+      cameraGame.append(card);
+      cameraDemo = card;
+      const x = target.left + target.width / 2 - start.left - start.width / 2;
+      const y = target.top + target.height * .38 - start.top - start.height / 2;
+      card.animate([
+        { transform: "translate(0, 0)", opacity: 1 },
+        { transform: `translate(${x}px, ${y}px) scale(.35)`, opacity: 1, offset: .85 },
+        { transform: `translate(${x}px, ${y}px) scale(.15)`, opacity: 0 }
+      ], { duration: 1100, easing: "ease-in-out", fill: "forwards" });
+      cameraGuideTimers.push(setTimeout(() => card.remove(), 1100));
+    }
     let cameraSpeech;
 
     function stopCameraSound() {
@@ -1506,6 +1758,7 @@
       stopCameraSound();
       selectCameraSample(undefined);
       const index = Number(cameraTime.value);
+      cameraRenderedIndex = index;
       const record = cameraRecords[index];
       byId("camera-time-label").textContent = (index + 1) + " / " + cameraRecords.length;
       setCameraFrame(cameraFrame, index);
@@ -1524,13 +1777,24 @@
     }
 
     function renderCameraGuide() {
+      clearCameraDemo();
       const active = cameraGuideIndex < cameraGuide.length;
       byId("camera-guide").hidden = !active;
       if (active) {
-        cameraGame.dataset.guide = cameraGuideIndex;
+        cameraGame.dataset.guide = cameraGuideIndex - 1;
         byId("camera-guide-line").textContent = cameraGuide[cameraGuideIndex];
+        if (cameraGuideIndex === 1) {
+          previewCameraRecord(0);
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            cameraGuideTimers = [1, 2].map((index) =>
+              setTimeout(() => previewCameraRecord(index), index * 270));
+          }
+        }
+        if (cameraGuideIndex === 2) animateCameraDrop(cameraFrame, 0);
+        if (cameraGuideIndex === 3) animateCameraDrop(cameraClip, 0);
       } else {
         delete cameraGame.dataset.guide;
+        previewCameraRecord(0);
         cameraTime.focus();
       }
     }
@@ -1549,7 +1813,7 @@
       renderCamera();
       renderCameraGuide();
       cameraGame.showModal();
-      cameraGame.focus();
+      byId("camera-guide").focus();
     }
 
     function endCameraDrag() {
@@ -1561,7 +1825,9 @@
     }
 
     function closeCameraGame() {
+      clearCameraDemo();
       clearTimeout(cameraTimer);
+      Object.keys(cameraEffects).forEach(stopCameraEffect);
       endCameraDrag();
       stopCameraSound();
       cameraToken = undefined;
@@ -1582,13 +1848,15 @@
       const reply = byId("camera-reply");
       const record = cameraRecords[index];
       cameraLearner.dataset.state = "learning";
+      stopCameraSound();
+      playCameraEffect("analysis");
       reply.textContent = "";
       cameraTimer = setTimeout(() => {
+        stopCameraEffect("analysis");
         if (record.evidence !== kind) {
+          playClueErrorSound();
           cameraLearner.dataset.state = "wrong";
-          reply.textContent = kind === "image"
-            ? "영상 · " + record.scene
-            : "소리 · " + (record.audioDescription ?? record.caption);
+          reply.textContent = cameraReplies[index][kind];
           return;
         }
         cameraLearner.dataset.state = "correct";
@@ -1597,12 +1865,14 @@
           return;
         }
         cameraLearned.add(index);
-        reply.textContent = "정확해요! 범인이 좁혀지고 있어요.";
+        reply.textContent = cameraReplies[index][kind];
         updateCameraProgress();
         if (cameraLearned.size === cameraEvidenceTotal) {
           const token = cameraToken;
-          closeCameraGame();
-          void completeClueGame(token);
+          cameraTimer = setTimeout(() => {
+            closeCameraGame();
+            void completeClueGame(token);
+          }, 1000);
         }
       }, 1000);
     }
@@ -1622,6 +1892,7 @@
       source.addEventListener("pointermove", (event) => {
         if (cameraDrag?.pointer !== event.pointerId) return;
         if (!cameraDrag.moved && Math.hypot(event.clientX - cameraDrag.x, event.clientY - cameraDrag.y) < 7) return;
+        if (!cameraDrag.moved) playCameraEffect("drag");
         cameraDrag.moved = true;
         cameraGhost.dataset.kind = kind;
         cameraGhost.textContent = kind === "audio" ? "소리 " + (cameraDrag.index + 1) : "";
@@ -1636,6 +1907,7 @@
         const { moved, index } = cameraDrag;
         endCameraDrag();
         if (!moved) return;
+        playCameraEffect("drop");
         cameraDraggedSource = source;
         if (overCameraLearner(event)) learnCameraSample(kind, index);
       });
@@ -1646,6 +1918,7 @@
       }
       source.addEventListener("click", (event) => {
         if (event.detail && cameraDraggedSource === source) return;
+        if (!canTrainCamera()) return;
         if (kind === "audio") {
           stopCameraSound();
           const record = cameraRecords[Number(cameraTime.value)];
@@ -1663,15 +1936,16 @@
       });
     }
 
-    cameraTime.addEventListener("input", renderCamera);
+    cameraTime.addEventListener("input", () => {
+      if (Number(cameraTime.value) !== cameraRenderedIndex) playCameraEffect("rewind");
+      renderCamera();
+    });
     cameraGame.addEventListener("dragstart", (event) => event.preventDefault());
     cameraLearner.addEventListener("click", () => {
       if (cameraSelection) learnCameraSample(cameraSelection, Number(cameraTime.value));
     });
-    cameraGame.addEventListener("click", (event) => {
-      if (cameraGuideIndex >= cameraGuide.length || event.target.closest("#camera-close")) return;
-      event.preventDefault();
-      event.stopPropagation();
+    byId("camera-guide").addEventListener("click", () => {
+      if (cameraGuideIndex >= cameraGuide.length) return;
       cameraGuideIndex += 1;
       renderCameraGuide();
     }, true);
@@ -1690,14 +1964,10 @@
     const fiberGame = byId("fiber-game");
     const fiberBoard = byId("fiber-board");
     const fiberTools = [...byId("fiber-tools").querySelectorAll("button")];
+    const fiberCorrectSound = new Audio("sound/03_investigation/fiber_correct.mp3");
+    fiberCorrectSound.preload = "auto";
+    fiberCorrectSound.volume = .7;
     const fiberOrder = ["zoom", "photo", "pixel", "numbers"];
-    // RGB values sampled from the same 4 × 4 region in the clue photo.
-    const fiberColors = [
-      [54,58,88], [55,57,85], [49,50,79], [53,57,87],
-      [59,65,93], [50,53,84], [53,55,86], [66,71,101],
-      [60,64,94], [51,54,86], [61,64,96], [83,86,124],
-      [55,57,91], [63,67,98], [82,86,118], [93,98,134]
-    ];
     let fiberToken;
     let fiberStep;
     let draggedFiberTool;
@@ -1718,20 +1988,50 @@
       ...fingerprintForks.map(([x,y]) => ({ x, y, fork: true }))
     ];
     const fingerprintInstructions = [
-      "지문의 안쪽을 살펴보세요. 융선이 끊기는 곳이 끝점이에요.",
-      "융선이 Y자처럼 세 갈래로 만나는 곳이 분기점이에요.",
-      "끝점과 분기점을 클릭해 서로 다른 특징점 10개를 기록하세요."
+      "지문 그대로의 사진으로 비교하기에는 큰 시간과 비용이 들 수 있어요...\n이 때, 융선의 끝점과 분기점을 체크해 특유의 지문 패턴을 파악할 수 있어요!",
+      "융선은 지문에 표시되어있는 검은 선이에요.\n끝점은 융선이 끝나는 지점, 분기점은 융선이 나뉘는 지점이에요.",
+      "그럼 한 번 표시해볼까요?"
     ];
     const fingerprintGame = byId("fingerprint-game");
     const fingerprintBoard = byId("fingerprint-board");
     const fingerprintGuide = byId("fingerprint-guide");
     const fingerprintFound = new Set();
+    const fingerprintCheckSounds = [1, 2, 3, 4].map((number) => {
+      const sound = new Audio("sound/03_investigation/Check" + number + ".wav");
+      sound.preload = "auto";
+      sound.volume = .7;
+      return sound;
+    });
+    function playFingerprintCheckSound() {
+      fingerprintCheckSounds.forEach((sound) => sound.pause());
+      const sound = fingerprintCheckSounds[Math.floor(Math.random() * fingerprintCheckSounds.length)];
+      sound.currentTime = 0;
+      void sound.play().catch(() => {});
+    }
     let fingerprintToken;
     let fingerprintGuideIndex;
     const footprintGame = byId("footprint-game");
     const footprintBoard = byId("footprint-board");
     const footprintRuler = byId("footprint-ruler");
     const footprintSelection = byId("footprint-selection");
+    const footprintEffects = Object.fromEntries(Object.entries({
+      shutter: "Camera_Shutter.mp3",
+      start: "Tape_Measure_Start.m4a",
+      end: "Tape_Measure_End.m4a"
+    }).map(([name, file]) => {
+      const sound = new Audio("sound/03_investigation/" + file);
+      sound.preload = "auto";
+      sound.volume = .7;
+      return [name, sound];
+    }));
+    function stopFootprintEffect(name) {
+      footprintEffects[name].pause();
+      footprintEffects[name].currentTime = 0;
+    }
+    function playFootprintEffect(name) {
+      stopFootprintEffect(name);
+      void footprintEffects[name].play().catch(() => {});
+    }
     const footprintMeasures = new Set();
     // Pixel bounds of the two visible impressions in the 560 × 560 image.
     const footprintPhotoBounds = [
@@ -1760,6 +2060,11 @@
       center.hidden = false;
       image.hidden = true;
       clueSuccess.showModal();
+      playInvestigationMusic();
+      const successSound = byId("minigame-success");
+      successSound.volume = .7;
+      successSound.currentTime = 0;
+      void successSound.play().catch(() => {});
       try {
         const pulseDuration = 300;
         const burstCount = 5;
@@ -1812,6 +2117,7 @@
     function closeClueDiscovery() {
       clearTimeout(discoveryTimer);
       delete roomScene.dataset.discovering;
+      byId("extra-mincheol-guide").hidden = true;
       fiberToken = undefined;
       draggedFiberTool = undefined;
       fiberGame.hidden = true;
@@ -1819,6 +2125,7 @@
       fingerprintGame.hidden = true;
       footprintToken = undefined;
       endFootprintDrag();
+      Object.keys(footprintEffects).forEach(stopFootprintEffect);
       footprintGame.hidden = true;
       clueDiscovery.close();
     }
@@ -1835,6 +2142,7 @@
       if (token.hidden || clueDiscovery.open || cameraGame.open) return;
       const id = token.dataset.clue;
       if (!caseFile.clues[id].matches) {
+        playClueErrorSound();
         registerClue(token);
         return;
       }
@@ -1858,6 +2166,27 @@
       }, 900);
     }
 
+    function showMincheolGuide(titleId, lines, toolFocusStep) {
+      const guide = byId("extra-mincheol-guide");
+      const next = byId("extra-mincheol-next");
+      const line = byId("extra-mincheol-line");
+      let index = 0;
+      line.textContent = lines[index];
+      guide.removeAttribute("data-focus-tools");
+      guide.hidden = false;
+      next.onclick = () => {
+        index += 1;
+        if (index < lines.length) {
+          line.textContent = lines[index];
+          guide.toggleAttribute("data-focus-tools", index === toolFocusStep);
+          return;
+        }
+        guide.hidden = true;
+        byId(titleId).focus();
+      };
+      next.focus();
+    }
+
     function openFootprintGame(token) {
       footprintToken = token;
       footprintMeasures.clear();
@@ -1870,12 +2199,16 @@
       byId("footprint-rear").textContent = "미촬영";
       byId("footprint-reply").textContent = "";
       footprintGame.hidden = false;
-      byId("footprint-title").focus();
+      showMincheolGuide("footprint-title", [
+        "사진에서 발자국이 커 보여도 확대해서 찍은 것일 수 있어요. 기준에 맞춰 길이와 폭을 재고 앞굽과 뒷굽 무늬를 기록하면, 미스터 아이가 크기는 숫자로, 무늬는 사진으로 비교할 수 있어요.",
+        "줄자로 길이와 폭을 재고, 사진 도구로 앞굽과 뒷굽을 하나씩 담아 보세요."
+      ]);
     }
 
     function endFootprintDrag() {
       const drag = footprintDrag;
       footprintDrag = undefined;
+      stopFootprintEffect("start");
       footprintRuler.hidden = true;
       footprintSelection.hidden = true;
       if (drag && footprintBoard.hasPointerCapture(drag.id)) footprintBoard.releasePointerCapture(drag.id);
@@ -1903,7 +2236,7 @@
     }
 
     footprintBoard.addEventListener("pointerdown", (event) => {
-      if (!footprintToken || footprintDrag || !event.isPrimary || event.button !== 0) return;
+      if (!footprintToken || !byId("extra-mincheol-guide").hidden || footprintDrag || !event.isPrimary || event.button !== 0) return;
       const bounds = footprintBoard.getBoundingClientRect();
       footprintDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
       footprintBoard.setPointerCapture(event.pointerId);
@@ -1915,6 +2248,8 @@
         footprintSelection.hidden = false;
         return;
       }
+      stopFootprintEffect("end");
+      playFootprintEffect("start");
       footprintRuler.style.left = event.clientX - bounds.left + "px";
       footprintRuler.style.top = event.clientY - bounds.top + "px";
       footprintRuler.style.width = "0";
@@ -1933,7 +2268,8 @@
       }
       const dx = event.clientX - footprintDrag.x;
       const dy = event.clientY - footprintDrag.y;
-      footprintRuler.style.width = Math.hypot(dx, dy) + "px";
+      const length = Math.hypot(dx, dy);
+      footprintRuler.style.width = length + "px";
       footprintRuler.style.transform = `translateY(-50%) rotate(${Math.atan2(dy, dx)}rad)`;
     });
 
@@ -1943,9 +2279,11 @@
       const start = footprintDrag;
       endFootprintDrag();
       if (footprintTool === "photo") {
+        playFootprintEffect("shutter");
         saveFootprintPhoto(footprintCrop(start, event, bounds));
         return;
       }
+      playFootprintEffect("end");
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
       const vertical = Math.abs(dy) >= Math.abs(dx);
@@ -1957,6 +2295,7 @@
       const expected = vertical ? 260 : 126;
       const reply = byId("footprint-reply");
       if (Math.abs(value - expected) > 12 || minor > major * .25) {
+        playClueErrorSound();
         reply.textContent = vertical ? "앞코와 뒤꿈치 끝을 다시 맞춰 보세요." : "가장 넓은 부분의 양 끝을 다시 맞춰 보세요.";
         return;
       }
@@ -1975,6 +2314,7 @@
         left < part.right && right > part.left && top < part.bottom && bottom > part.top);
       const [part] = included;
       if (included.length !== 1 || left > part.left || top > part.top || right < part.right || bottom < part.bottom) {
+        playClueErrorSound();
         reply.textContent = "앞굽이나 뒷굽 하나만 잘리지 않게 담아 주세요.";
         return;
       }
@@ -2023,18 +2363,21 @@
       byId("fingerprint-progress").textContent = "기록한 특징점 0/" + fingerprintGoal;
       byId("fingerprint-reply").textContent = "";
       byId("fingerprint-guide-line").textContent = fingerprintInstructions[0];
+      byId("fingerprint-examples").hidden = true;
       clueDiscovery.dataset.phase = "fingerprint-guide";
       fingerprintGuide.hidden = false;
       fingerprintGame.hidden = false;
-      byId("fingerprint-title").focus();
+      fingerprintGuide.focus();
     }
 
-    clueDiscovery.addEventListener("click", (event) => {
-      if (!fingerprintToken || fingerprintGuide.hidden || event.target.closest("#fingerprint-close")) return;
+    fingerprintGuide.addEventListener("click", (event) => {
+      if (!fingerprintToken || fingerprintGuide.hidden) return;
       event.stopPropagation();
       fingerprintGuideIndex += 1;
+      byId("fingerprint-examples").hidden = fingerprintGuideIndex !== 1;
       if (fingerprintGuideIndex === fingerprintInstructions.length) {
         fingerprintGuide.hidden = true;
+        byId("fingerprint-title").focus();
         delete clueDiscovery.dataset.phase;
       } else {
         byId("fingerprint-guide-line").textContent = fingerprintInstructions[fingerprintGuideIndex];
@@ -2056,10 +2399,12 @@
         distance = offset;
       }
       if (!closest || fingerprintFound.has(closest)) {
+        if (!closest) playClueErrorSound();
         reply.textContent = closest ? "이미 기록한 특징점이에요." : "융선이 끝나거나 갈라지는 곳을 눌러 보세요.";
         return;
       }
       fingerprintFound.add(closest);
+      playFingerprintCheckSound();
       const marker = document.createElement("span");
       marker.className = "fingerprint-point";
       marker.toggleAttribute("data-fork", closest.fork);
@@ -2084,47 +2429,54 @@
       fiberToken = token;
       fiberStep = 0;
       fiberBoard.dataset.step = "0";
-      byId("fiber-image").hidden = false;
-      byId("fiber-pixels").hidden = true;
+      const image = byId("fiber-image");
+      image.src = clueChallenges.fiber.image;
+      image.alt = "소파에서 찾은 남색 천 조각";
+      image.hidden = false;
       byId("fiber-reply").textContent = "도구를 올바른 순서로 천 조각에 끌어 놓으세요.";
       for (const button of fiberTools) button.disabled = false;
       fiberGame.hidden = false;
-      byId("fiber-title").focus();
+      showMincheolGuide("fiber-title", [
+        "탐정님께서는 사진 그대로를 이해하시기 어려워하세요...\n탐정님께서 이해하실 수 있게 저희가 \"데이터화\" 시켜야해요!",
+        "상단의 아이콘을 순서에 맞게 드래그 앤 드랍하면서 천 조각을 데이터화 해보아요!"
+      ], 1);
     }
 
     function applyFiberTool(tool) {
-      if (!fiberToken) return;
+      if (!fiberToken || !byId("extra-mincheol-guide").hidden) return;
       const reply = byId("fiber-reply");
       if (tool !== fiberOrder[fiberStep]) {
-        fiberToken = undefined;
-        reply.textContent = "다시 시도하시오";
-        discoveryTimer = setTimeout(closeClueDiscovery, 1100);
+        playClueErrorSound();
+        reply.textContent = "다시 시도하시오. 이어서 사용할 도구를 골라 보세요.";
         return;
       }
+      fiberCorrectSound.pause();
+      fiberCorrectSound.currentTime = 0;
+      void fiberCorrectSound.play().catch(() => {});
       fiberStep += 1;
       fiberBoard.dataset.step = String(fiberStep);
       fiberTools.find((button) => button.dataset.fiberTool === tool).disabled = true;
       if (fiberStep <= 2) {
-        reply.textContent = fiberStep === 1 ? "천 조각을 확대했어요." : "확대한 천 조각을 사진으로 기록했어요.";
+        if (fiberStep === 2) {
+          const image = byId("fiber-image");
+          image.src = "resources/img/fiber-surface.png";
+          image.alt = "남색 천 조각의 표면을 확대해 찍은 사진";
+        }
+        reply.textContent = fiberStep === 1 ? "천 조각 전체를 살펴봤어요." : "천 조각의 표면을 확대해 사진으로 기록했어요.";
         return;
       }
-      const pixels = byId("fiber-pixels");
-      byId("fiber-image").hidden = true;
-      pixels.hidden = false;
-      pixels.replaceChildren(...fiberColors.map(([r, g, b]) => {
-        const cell = document.createElement("span");
-        cell.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-        if (fiberStep === 4) cell.textContent = `R ${r}\nG ${g}\nB ${b}`;
-        return cell;
-      }));
-      reply.textContent = fiberStep === 3 ? "사진의 일부를 4×4 픽셀 격자로 펼쳤어요." : "각 픽셀의 빨강·초록·파랑 값을 기록했어요.";
+      const image = byId("fiber-image");
+      const showValues = fiberStep === 4;
+      image.src = showValues ? "resources/img/fiber-pixel-values.png" : "resources/img/fiber-pixelated.png";
+      image.alt = showValues ? "남색 천의 8×8 픽셀 격자와 각 칸의 RGB 값" : "남색 천 표면을 8×8 색 칸으로 표현한 이미지";
+      reply.textContent = showValues ? "각 칸의 RGB 값을 표시했어요." : "같은 표면 사진을 8×8 픽셀로 표현했어요.";
       if (fiberStep === fiberOrder.length) {
         const token = fiberToken;
         fiberToken = undefined;
         discoveryTimer = setTimeout(() => {
           closeClueDiscovery();
           void completeClueGame(token);
-        }, 1000);
+        }, 2400);
       }
     }
 
@@ -2241,17 +2593,52 @@
       return boardMotion.finished.catch(() => {});
     }
 
+    let paperAudioContext;
+    let paperBuffers;
+    let activePaperSound;
+    let paperRequest = 0;
+
+    async function playPaperSound(reverse) {
+      const request = ++paperRequest;
+      try {
+        paperAudioContext ??= new AudioContext();
+        await paperAudioContext.resume();
+        paperBuffers ??= (async () => {
+          const bytes = Uint8Array.from(atob("//vUZAAD9ht1PCksTbIAAA0gAAABImXbDwex5kAAADSAAAAEgAAHmcEgDg2FBwjEhG9hNsgGRcDZQxaNKJY8GCM4OEZ9AdNFtY2UjEdwKE0R0NpafnChOJZ0FaEeRL8YZVxslskKDtGYXKhJAePChgbHiSHuTCOoe6cjSYtHIVrGG0EW6zJyzUBcsZDAXRMvFCb4KRewjOGUcP71Aq3DpMitIkIyYw22gXpidJvRlDwraQYvqOTE98L1Gk5tAXNBguYI0RJerrGEFyYLtChUVqmyAqJ1FHN4ufAIQm1XuMhsowXaJC7c4XOAA3zmAuAYAQCHgJYCOCBnhwkxJx/tTgMAI2m2t86WzkWVWtq0cZzkHMsV8MNmSBwCfgnzTJ+Ano9WKdRGQrCeEIEkKUJGOA0C4Mgkh0oMghOEunEoQtSGGhRoMouBmoMfZLz/HrM5AnREinOdakcH5+CZuVz8ZS3rSglivkMdFvcok6sNNbq5koQhwYzTZFAuFA1kLfCuGqJoqX6Hx4zWzIYW8l87Ach0MmEMZmROL5pzvDfW8XU512iKRwuSgsC7V6jUa6TSrsrFO+ZIh/o+U6NSFsNAyE4rHTq8ND0gQh1P1fZOJk4yQHgf8dkL4ThCD8L4CYBuHAfh0JwRwWg51HuRaLgr3hdyXncAJB0G4ZGlCAQAAAcod55ljjx7gIHg0syTSgYwRzfVApJrznKWAGFSoIxYMifFnkXQMEPICpKHIRDgFBWNsRqJFuAQ6Z4IwI1ZFMyCFkg4AREF5Tp1AhBquHUgXPOcoORTmWELcm2uK2H8kYgFHHVWA4IzhgoY44AIdIwjA1mRgYcuqARAKmykuoDC1lhUwyEGSF2UyiipcwqFOaUv22YCkSwOIBRgsGUltzLdCsHjV3BRhaX7AJTLGVo5qUAA0MLaSEhwzOQGKBipDIo3IUGLOAqEOAUqSQqhSxVEyvLQJAKlNKTSUEvPZ0W1YSEQ6MCjZ0hBBTeg5YUE4qi4BKXDUeU0CIPGpQpBBRMB//vUZIKD/BN2Q8M4z8IAAA0gAAABMYXdFo1nEcAAADSAAAAEiJrGDljw0/WWGuoFCiXKXHUsYKj8PLZSyRb6+GKJ0JIOuBrrJSWVnL/sMAhEmGJltwQJ5khDAYKDEfy5CXhcwlHHgiypCM+pmCAZx9R5ASLjKRDXDISCxgK4cJEsiMFCmbGaqYIIIaQANsY0AUXJjwRORVmtAxMs+wt73XHFIo0ggyBU1J8ySkwQk9hYx5Exj4GCjBiSJOZsOYMKaJ6ZGcFkphUogEAJE5ogJoXr+UgHaEQYWNFJDPQErEZzEDMMMBSm0iCHzVHZwFDF2iJE5sgaWVkF3RVMBsLmBL5otgkAuuUBGQwaSoEtayLAgJ0t2ASwEAQFhD5lZBiB0YEoowwSoGEkYYI60ERKVnYIDrgSiICB0EeCAQihLXAGGYILFDBbJhmGC1sOgCQSkGQAoKOGRCABjAhf4XS/OK/waFRZTBgq0VKnUAayU7+05C9B0C1UHEgqAjAHWVkMUzCAWWn0CpsYVnL3BkyZo+IwrIdLdQBlwgMAHMWSg2hADCq1Q4ucu9irKRKTdHAF8y2ahyljOEvGDQ8XzTKVsLmKELOG1BYQ8UamxdCQztpyhDjvAIwpDIeMyGSrBJRpSJ4oAEkURxSBiK/bFwalKd/CYhpCHXFCsSMEEe0qxwwIEpIKSZm2gswIQt5FA1NELAYMAsCEBuhKa3gIU5ENCjolBOWeGYod3mmXzk/FkVRKAB4EmAwZgptsAwkEIgic1CAw02Qwc6HJpiFkhJwiGQcFA39SFTPCBH0BxYoAEBq5HTZeWbFjy3IkGj25BfkualCwFlLF2SAb4t6po+SAwyAi7o4FPjyq8ThFQ9cJL8QDIkI5AYRCh+AYQBRo0RNMKNA4SmctRLeIq8YgxkRkuphOO0oBLQlIQQIAAOKX7L5KiSGa23UvQWTQFsTIgyNLwssXfZMjDC2vuckIXmTASe0rhKxLlTpO8DAUoVQX2gsIALso0fkIWCsIaesVc5VG//vUZGkD+wB2x6M5w3AAAA0gAAABLu3bHIzrFkAAADSAAAAEvJpabqkYmpW0lQFzkrlJxFt3UiCeEtoC0yEpEJ1lIDwHAU1Zky9WNZjjq0WoRGVAYwxGMI+QdLS0bqp7qPu2rA2BaEFIbQ83BpUpZ8XrUqae6S6kb1TLsX8poREL/LnXHBDPU5IYKiE+m9cNisy2JPVH4GnS5vpqQpOcCBYWmeXJHQLWDhhDRqycTdXhpgoUyAALRigUFQtFIZXEBgiGDgBbk5SwwQvwXpBQyJxb1VcuuXUKzFVIwWcBogBEBXZmgscIAgY4sklDC5IFGd0wZ8mUs5MKHJUJx2JjSAKDGNEGBaBAMzYQwokREC2hkiJlC5JwvsE1tCIJhAWlNe17AgQIsC5GaqFKH4Cqfzgkxf4iyGsCwwCARpZEWvAoyIiLpFYBOTPUEY8EHQFlpBwBcBYQqiMJlUGMrODDKbi02GLYl5Axq6XJAEGkQlBwC6Ik6BGXl+h5YcoBOZml+iilWGCVhYAHKTVCGIHpWGQbXE/051BQVCRDRX5WuyxHBShuBfZVq1UKrMJjKi6qKMKw0DlgZA5XisSkEOiGqg4CUESSHl8MMnTIYgXQUOYUtZapdRrawjgLBBB44shwy8iEhS+fLXq7gIuAwZO1TdFZWOHkHEUACUWC8y/EFgUpoo8VgKFSQQyNDNmKZy3WvoxDSQCuZT0GzLmdJGIwCJpAG5AmN07UpGqyMxgAHeJ14TEnA8ZQJvOmbAbaIuhDgGTbCB6hgC8QVIKuStC5kjqQMG8gXEigXTEgJOQ8BALAGZrjK+LkrgBZDTAO6BCMzGhDt1HI0ZCsWLzHJ60QAYEoMFWSKxiMaCrbJ/GBbYneohkJzMIzM3VKX/UNMKjiAswkkZfARaULrJ0BiHRRFXeqo8StzPUoS+MJIQLnQzTnDp2EQlH0uY615O4aCmenosAv8SNLyYKK6gIoAslSJPJ6o3AYaijvqAKiYcyxTRMmq9DQmGyCSoc2eKzvEkZY//vUZGsD+vJ2yCMZwCAAAA0gAAABLLnbII1nCcAAADSAAAAEcJZrFUwEwS5iQKmDAGiMBlarnZYCIQNwYgzR54NEI3XUknTYSpC41nPvEhoTP2tkylmOEw1pcfUkX8aGkwlREXGTTXYw9DFT7iq+Lxo7qoxaHVC3NUzY8spZqV6uXoXdF4EV4mcw5PlCWv9acTZclcs9DRnkCmUKOSRZkAiMt6MMuQkIVMBfjHaJMAAHNBmMWm7PBcm3MwqwAkQuVGCYWImUCJWFr0sHbVrpC6CISzk6S7swnWHENGM4kkPAIgwIp2AlDCkYY6IFHJSExU8THYSuSQO8BGYBFEMyUwngSMZBS8bADz0CUDGAh76JBF4yyxoQQlAehHQiMNJcpKtrgCYWYlKao+9X5f8HhAjEtC79WNELUhGJjBxgCHJYQxpV0qJAcIDskQAJeLkgBO4u5bja0Wth6VjOMkVBauEgF2jSW9ToL8kwwIcVIEDX0lmmincTdQzWyOkVMsMv8YkvwcUoCgNUyR/L2lUqqAOGpgnPEX3JQJctyWkl+kJAK+UtGHioEf0SGRyBBKiU1GAkUlICQSIbUlWN0cYHEafWgZnF5NNH1rCXssHQuAuWUsUVzXUrR/YmnAnOkuqxTBvU1BYLhIhMeTEepTJZwWC8MZSraimwmGog16SzBEJX720oRBa6ypLKWRpXBBU5oz2owtgADLRUrApZuuKbhEYlMcSKfYwmbAQiBJB11FQ5dCiYUEtBgS+3wSMb0sgYxZkiiMRLFKocMMhFUgELM4gGAGKEJRBikDI8GiYcTwJLaKXiCKEVzNlM6FMhIkfOBT1BDC9NhZqdpfYvgUBQGm9oWgJKSUR/NKkDwkibw84QxQwHqE0wERN8u4h3TseBLFD9PxmMOIbN2IuGcRdGFMSaCIHOivJrSmRcokQgBHAiMqCZBEJMRShQhAXoXogeIQy9N0eMYUA5aolAUdUGAqYFSSJNBl7mjRlOVTkRmUqZtda0VxWgsAIyl1lbyyBT//vUZHcH+552yCM5wvAAAA0gAAABLfHXIo1nC8gAADSAAAAEE2iC60rxaIGGwUQCQkqpqbpngoaAqSrHRHQQxZga1y2LtLvUBb9ACVDgY6lyA1Y7NxFOASIK0ErVSQ8oiGHbG8SzVWF6EZVB2cr/VlRredk4Zd9lD15k2C2ZalhDpJuApiVr+KVIXr1UMVvZ3CW5okK2BiGRriBAgcVB1YRfitj8l6Vbq3JtUitsZQWZZEArBuExg4pVCBZYFiZlBZkgbjCJEv+oOq9TFragpedQEwwmmIjw4I0gs0la6yrwAFB4ARBBLxl00hRwQRgI4G+WZ4yIxjgBcQ17TLmCEBgFAey5lTSUJwGAkWYcC5g6BeAkUShWYW/Uyl7kBjUnlqhihHAFCRXToNhAsBA0vqZgFp0AdwqpTUS2WcZUiTkZwqZoaEpco1FLdxmYjxwUkYiX+TCS3KqWQtMTkU1FAtKLUkgS1KCZabQE/gxbrqjZ2Iag6LSyiA0WCxISCMzFEIzGEjeW3SvITuCrCw4ZGn4XMTCUDJRorpVFrkHi0JARD8dGNVJQlygcpcJMFVAHqLQLCoiDwh7j8LoAxV0JUKEJNtRCTBgk6FNH4el937bGmEkOjMyl501S6ru5tKrOE0QVIieRESoL/KUqxMfZygkuvcPCia62PLKcdwY0Fxl0FfKxlBEhFgn1TqbiBAr/GDIAWCw5BMiAqrXg0AA3MwouM7C0xBpGMMRzH8AZRwMEVjAQRxi/IQRgIBGgsKga/QgEDiMAAhgBKVhYWHqYsuDA16q2C00FQyGMAYhEYcMAioCDSXUDEJUbHk0RjLJNk0MXAMIQyz0OSMM4nAMQEwRFWLUS4EIIKYmhKgqFhF7HAqe2F00VmWiIdLgBINDRbEIahycK9EZAawVCEXgwVGQwIhEIYpCuBYJEdGhMUGMixxA4jSl4XHX2uxmyxEVTXRE1wBDmBEZ0BY0iWEeEOymDFEjx8JQ9dgy0BWL2lr2IgpCZwC6IDm4Q/5MkHfUg//vUZHMD+652SSN5xHAAAA0gAAABLxXbJozjOUAAADSAAAAEkKI4g4cBJvNiA1zB8FEg1miOIkhLYTahIZImqq9K8KucdPIlIgGKJNsYxN0Z2LBMpU3kTEvXwWOpgzlgbqhVKKbRkUhZDwhUK5VJo7sHTFY4qBswIE5jGFSs5UnH4bUkuZeT+IhjwVpNuwNpiVkMIVs2T3YkLAiDKFYUH4UnwoykaoxASPaa62mJVIAaY+li+NFgAG0QBrjYrNgNty3Y46w4lDBLbvpDIjLPDH2IsxBIgc2DQ2xS9ASwZHIeFZWGJIBC3xagBIglFKJNVIcMfYIHVhjZqSEIQUHMlYLDCqiOgimATm8LEwUkBaAwmlhx0PjVxhpbkiUpYYpAtygI9ILDCshq4NCA4FvhWSznHLxFqC+ICGuUc8GvDGjSg5RdtVwytnpe8jMtF1UaA0BbxMULOLvgUQJIMJAyF5s8CgkUm4IDyywAKysCiZcNRJkCMI7tSSCp2IHMVMIiAqQOcmmPGAV1GWZotoQJIk5hVqAUlU9wGUMAEITRYbMsAhNMKJmqdKYwgBUMTPh0hLHSF+mcMAlC7JoIMVXOHDjSTFhCWnUMmAIFfBd5mCTCgyCFQ4yhQEUWTRzhwvKOkkIPFuLcQVHQIAROR0EYoQmwBaz4KTbRJBOJDBhYEEbK1lPNcKIyxEOLlJCMCaCvwIAaSRBg5FHJc6w6Y0PpcNHUtcdBVENS6iuRm/X6RUgAEgs1xszhAhNiJodK8UNDStzNlVmlBQxRAtwglM+UtUYCAKEAgyXiEhNSKLgQDoCC6kByB1hggYOQGNkZkkE37lrDrJIixaVDqFzISOxwINEmCWpu3cCig0RAQocXbGroWoJ0wpQuNBRTcDLZGWnGQEREmSgyAussga+MCEDWzKbvkURaUsKW4SDXUqoXvLtp2iAoC+uxo6fSsLMB0LE4iieFhlzxwwWUtVUUlSoX2m9CxoyxWlKECIj6s1QzWw8wKG7ItckYJDUORAMwW2Kn//vUZGmD+zN2yyNZwvAAAA0gAAABLbHbL8xrAgAAADSAAAAEk1Imnsmg5Kj8YUDZinqiygstcBHcovkl+i2BiK8Q0TSWKkOskyjXCXTT4Q2BwHQGBtgR0aaVCFxajeMgUFBgHoQTrpkA8YAhQnE23ACw1gi+SFDzw02NSSKbWVUl8LlSIXay5B5my50qBICxYopmpJ+Io05Fp+nYjcadZ/32XW8yWjiKgc99n1WCglm681dS2tGb5wxAhgAAusSqKyKjBCJMDAApEtggTzGZyoTAEBCMJxAtGlqiIrD0ZkxHUGnqnDKl/FZwaJI1AWBgBlVzh3WDhR5fMHGTcByy9gh0ZmGZ40ovGNXbdQZRwgQiaYkBBQ7DGQYIAEFDEE24qLiJRe8RICMJVgU7goLpeiESl7Pxk7EVhA8iRI8MvEDoCACxQYIBrpwUoLhSrLghZypFY0JRF1Xa432LcmMSpn9L+BCxJqXawRZ1c6DZdVPhH9pCFxq4TAEQkEKqb+q0ILPkgMNGjZJVKCqEdUCGt8KhbqAUphjJx0hoqnOAhAACYoAEbFGFSiyMIQKwXDRwRdRUQgFrrkQDpgmUKBYEFaLPGQCO40pR4kIAikoBh6A9Q6ygPRkUcgdVzc0jxkIOYATtxAx3LXOh3S8QUXYYysedNqsXaghwcxKhtGuqYUDAmqPqiYWgEjsMVQYIs3qKa0qAoOydKhd0MtzZWr5tHgWAbyc0mmZFUwAAAAA5oQmxGZWFVF5GvJtOIjgYq7xAcFmWYamkSh4qgSPiarBWkUTBWasqLTgqiW1sumMgEjoCc090kG/RaYFFUOBQYWkCAIrFsH7L/NScFkYMwqwZWXyWFUoNKGQpHKYsgbmW/L6SVjzURC2EoAIbK3ouqDlm1gVD06lilvkJDns5S2VTFAIfL8SAVY/qJIViJMQ2TMUgnqLARoEOhaksUYS1GRoUI9CTErggBahQS6MgNjhYpyKIkgIQawuoJmUPgQI8YTkM2Gu2mClE/6da9loPyHAI//vUZG2D+1N2zPNZwAAAAA0gAAABLLXbN8znAMAAADSAAAAEBFDAsVTUhKt9fxjAtVhmBdFcjS0p0Dy+rKVIkgS9RZ9kaAIIGioATicmis0QklqBKg6pORN1GAlEEBWo2MkQzpfrGCQCWyf7YV5KCojtJZmsNQlnwg46Z3WjtsW4RNLsKcEQgh4YOWKOgo7qo9CMSzFb0oFhi6aDiXE+FJNaLMJ4wHL3Fftga8VNy7aw8vvw0PCyRABw1ASgjDAAZ2BBSQuWbyxymGhQJACRgMjE2XSBeaZrcU8FMYTDzxsSaiulSDorsT8ZSmOljDTU2wJtvGnK/TrIjMsWGsK2oPo6KmampoXOQGrjcRST6J8U4QZlCfkiUxbu15LhsQYBJEKvTBZ4WWWlGSFDYV3q2LQWkzeQrBIJUH04mmJKAaSJ4UK3NQsu6tdDqDYtyiiYoR4mCmgn2POUtDgr7FEBBkLQyZLYExPpQAM7DCyhQYOaWtCqV7IJFD1a0MSYam6Qx1AIEqzJohDwXAvcABpGJ3pxKuRzBV1JInr2TrBzUlkDlqraVqWEfQGkJcpPB0zI8gimiqQUW1gemwwHGYeYCKiDoDAUf3nRYEZGBF+FfF/XrSKaowwWk0h3hJii4hCFRpeIJ1srqYiiHSFQgNCpf0FDU2cRmbQ2WMnRUULSrHANgmkeWRlw27LGaIrTD9O+6ti7GmMpfqkwSYOYQwAAAAAyGgQACGzHWBGZwnKIqdpEHMCHTmUOq8SaTPa7DIiCgFhKqSfDG3RXWmurEhKToLzIjlr1VgwZfFjbS0ZUUi/yBxxmpSLheFPVS8uoEXZsJmL7LqFrN2IlE0BJSJ6fSyDIBQMsABZgs8FMKCEI2iIiCT2kmYCy3lUIAzRyDEQhAOOl6joZWw6sGmeRTBRSmpZ8roOgHsFaYlApoLACEASABAIGHBwodAnyTiGoEq9XZadRQwHSEFPdqgGdEtKIQChUpHZAKkyCrEr0iUDRCUv1S4x0QcqAQ02VZh4IaNWI//vUZHOD/DF2zPM4zHAAAA0gAAABLV3bN8xnAEAAADSAAAAEsU0lkJYjPDCDXIYWs8KCA6suSvUEBJ8hBheQw3gSQLOhi8KDCHHIQ28TmJA0SVMDBLJhFD1jAUtzDFJNYZNUwA2GumKCAAAwzCGMMCEjQE8wgHNJ7BxQqwrcYAJaNAq6cYqYKqBdEOCM0gAChY5KYEnlgZZaVZdlazJxZkodGEwcgKmBcAsCqgWAQSl5yItEseJZcj8xFHFm4GIoLzXNvFRTmoAAgyS3MKASQRkPUg3iM2TlwFhA6Aest4imHKbYeEhLfd2Ul4Lzii/51U8CsNnqjZGaMNf1Cp4nFZkgmLssrRVSpZ+Yjy9AAysuQ5BpG/DN3qVpEYkJCaAVAjOFTqOKaQ8pUhYxF/FQlt0vV9iolSJRuzFBF4yhaCgPE2DTQtcuIrG0550dn/KFM+DhthTDCOl6GXtbR4QANdYYXzQREwU/3CQ1KEDzAIMvYFUiKLNUnTMlnyrg6aHqJCeg9IwNElroY475SQ4raedFpXKNBVBeYs2XTYalcmS19Q8KDEJEvANEIYpsAol025AtAlc0HBQI6wJK4WGgMAAQqQdWX1FxmFRkCgILVhFk3AqVBKBnGwihqBhR8tMDZqmbumODnrSAYC5aE9Shg6nIqAu43ZsaeLqpWpYJ9i0SySgbJ0434uOoX/UXRQDFDIWdUieKMjMVB1LBJYsVJNDdBMh+yBmpfhLlmUMaeZdnYxAAAAAwEh8cCjmjuhoAqSU0wDAwktShiZhhoCJ+onszYCXYethTSnHZ69lRo7/P8pi6yG5tRJ19F2XxQcfVdCmi5VMyiTeLURPYG4Cmi5k9EbSiZUKoCwhW0tWwRd7aL6ZayNl6aiSZeF1FDyEqHyGqIpCJebqt2TnLOJaOKjWuNPRu62C5D/JXBwxkJhGDgCyW1R0TyfcKAXyxBZKVqTyw7aF1h0jkrQFgpyjQgYAhiso+XPii2YuVLwqBMymuKxBYLzFCAFICKXIZRI3P//vUZGkD+5Z2zfM4zXAAAA0gAAABLXnZNczrAAAAADSAAAAEaLKLMsHARSXjJgAIjXQouoc09g5VYBO5LV7gck5g0KjkMlILEIQQAskUhJB0kjDBUAMMUmEAxKkGXB4QUDUMZIWhWAUDEjBllXgFCGjo8jKIyEExkDlrmlIdyY9zkTSExLJWlbpkBlEKWqw6la9SIFD8xUVMkLFFUFgSKwovEFhVFwISEANbXghURAI+igLDlblpEwKe4iBTZclci1HAlnWllZkEAAbJS4BUojCFwBhxiGIuFqmsGwKN4oEWCZBN8kwko9jjM8ctoyb5lMr4SFdR4flACX9SeLyKPKdv8FgKapqt1CBqVqahceK1FluEn00hx1/L8chAykfGQBAHIQdXXC2IqLhchd1UCw6ggxRCamiElTgTFlbWmzLsQDuyoYYQsKLohAgO1XajZYQkq3ZCJPtE1iQUUQATfV2lYGiHQOs3NroHg/qFg1YWmi2rUKTPBUj0GA0iPg4UDRGUAbYVAiCkgi6EoR/HjmUzkIQh9EIU5CZwmkysUSMKQ6z2lp2tlrUqB5JqKTjGCNfHDBByABgYzUOgb0lFU/BRhVIKiZ8WZAg15kRQhuCloQJFI0GBQDBFCMuWIJJdyhL4DKHhrAMOaeZRDLBprWk5g4ThITi9ILMkMKIUyMQwcksuPHM4H2Mf2WgIjWC3iHAETICtYYwl0FBuGXKQSIqIGCwC76SawqFMYCgq15tKZ2hoIgAAAAAR7DUxg2GmOaNoBPBpZ7kgwMGEJ7GQ0FRnfGA2Lw6r1x5QNOctI93UJUCKmLrJ1PCa1FoBUAGwno5LIDAN6D+EKtIEIdwIc4QAIwFtmRp1DasARMR0BJ2sMxCUvICGkBx3Q8onbQv4LOLWghagbA06zQE0JABgQoqREczgAziDsGEIxlkmCqgjWQJhmYMUeBBhbckRAxaAxiT1mUAIByJm6aqzCAU2HQkSwjGJSgVwNPjWoOcZkVBgSCD1h2EdRKFAaSWBTXfB//vUZGeD/Mx2y/M4y/AAAA0gAAABLmHbM81nAMAAADSAAAAEzoFVMFsAEMvBzhoEjWgw6fpRqJACcUWBQhqDlY7emNOYox8Bla5nFHLAKCBmplHiXAPAEE4yOIJyIMBUlmk8DOTEQiPJjrC9pzimCkX9LbgkkAnDsjeAogAjlQJAMIaxpdM4ZxDll4iLAwQFMSRdQox0mDIzoYL8AWYOdJmTbPITAxkQmhpRFyZai1ELAihDAzSwU+v8ZDEaJaMwBgEaXgCgxdceHJBi0QihIgRCAKqr/MxAcGDGki1NDDXJq2vvw3iIAOLLIJEOXemImXcgAAYQOgoLMHRgctR3ynRuZM4pWDuwG4D0JFBbA1YsBSpFDpwNQc1WJmDuLXau3BHkIKr6jLuhQUfipb5lqWzrARKMi/As5LW6h2UyTwhwv8MjayiOWVGkA1rNwPQUSzJOVAwu4XQhgiKhEsAWxCxlzMSBJg+IiCl0RHVcuBDmh3Ch1mDgS+yc4iKSzDBKkRVXSpqHaIgsmBwEczWUDHTTWgTAL4zZftkaPzd0ECCcRqSxSHMSErgzwstN8GnMoVDmDjoDSxdK/yKhAxSRr2bUmliwaIhhCnq2cKncIiW10B+BJxVwK8FJr7OBCiK7QMkSAvAtgRib8yoZWKfEKV0EWjFJ208lYCESsaTJf+GgatAWFCoKpXu6kSXgLShwobMtAC0usn3KS96lIYQBreA8qFhCzDGsIyZIlAGRGQyVZyK0UMIl2oKWpyYfCkJKAFPhgxfNMSWwCie8wyQFCZ0AgDABgUdfJNEEKbo5seopyr3pmSAb0ZytmmecsZttmmacp59hl6DSIAXYLDAJ6qoOJbmgskEVQho1jk86iQ02JCStu4KGVwWUDBE3GpCQMITEVWTXMsRDsXkmQsEAR1xt1Eki1iqKfj8L3LKr1eqUKCTCNCMJhFrlCxiql5NJigyGslX6R6qqPsBAYJyV7ofrDLpRSgIGkgYYBMmKQVFkfS3y50MAcqulLyGFoBcR//vUZE8D/BJ2zCM5xnAAAA0gAAABLiHbNIzjNcAAADSAAAAEI1WFCehwR9DgoLAwb3mMCjUjIkYPFp1Cj5jxg1ECmAYkQgAExNBFMhNAQACMdw0BBUQ1DhoRXqCxEUZh5qsKKCAQFAAg8BAGACDlQ8IBbNsQIQ2ADjLRZeSGgJaLBd8QCGEABFzCHhJuRkSJYLL4GEAYDYIDehXBRkyhTAWCJRkehhcSgDDSAgwhzPSACiw5sGywaWFixwARSolrLNgAGGGG1Y3REyB0QphCIwEiIoOhMY0Eo1JqIOUVZBbSqwb8t21osmYREx1AjMlNYts7jJi4bcVTg1gcQ+AZiuZk6HsByN7szdnIQADrlhgcOb1JN6GyHOABZhkhuAGNAQq0EzAIKuRL5YNwKFS2AKWAXaUxVvFQHwRWfqG1j2lcyZdr5jy11sgBQQU1PJIgFmdttGSlqgaBPlTljaAxWNB8YAy9Od8lppiNXUeDAptlhKQtCxpFZdAwdK0SQkWv1+0F1JB013tPLuL8MSVxDIVMUekOQ8IEFRwQ3fReSNCBSeafy93qeZxy+iR5ZNhggOhiXgTBXMPWQVEUUEIy0Wmytg7wEYggptAHOGsClzKAAxLQgwQEEuAgILRMOQolVtAh5gnGmQgFLrPwEOgQNraTCSACFWwDQC4rWWdopjyqe4JBMFMUAAQqRxc0hAEk0+W7goMlLUGLhocTAHOUNIFNgYEQEoJh4B2hgVPJhSGKmKi4koYYCwiKa9BouEGMGsZuiIYUEL3BBoOJTVcgVCeBQcQCDBaVBdhCNvWNMPFhUbkKl3sTQEqVsQT7VevFB9YdA1Dms+Gs6nRIdiEQAAAAME8fomAMIDhjFKGtjjjQyKNxlFGpr7Yi8TWlZG3a8+LPlSy2KyeG2BrNQnoCy6DKWsoYQ4sVVi+EEqyUY1SxslBFQyoO+SYjC3ih973+cJkLTEAiCy2i/S1lpjRCJtRwZCSjLHEmkzENUXyZuLLCAQkvMXeFAlhmvwh9m/Bw//vUZEMD+3l2TPM5xXAAAA0gAAABLZnZMIw/EAgAADSAAAAE5b0iabUEkL1JAEE6liGid8dpQsAikrGyMtOPCjxSRDPhhAuWOkodhJZAOhiX4MUdFNlbXUMhCKl4W6DjwQABuQQQk0FpETAIyClBpYtMNUreEMaiww6WtlSeKqC7Qj8QIMjU/REEOAsRYwCMKIROQVQsMCDodPwRnLjCZE50NVgBEUvytVXpMhWgkMcjsOQ4oTTMIMCCUE0kgQcIuWspm4Qou0ykuKCilVS6lhwIhJtVJQFBsKoRVKhxq0ysOx1QELgfgR2lwGihAmYyItNKxZ6n3UTWGQsWhDPFY0fETkIg4CqE87cASC2r9/mADg9uiyAf0zdNagdNL8DtDzFBUOImAaeXKCgW4KGqBNrGBPypOUuSsbsIPJNsPijWmbpuKOBBkUFHiIkjVEzQtkuwmGh8vNrQtZLhPhCcVinwIss8sqZWFVa1UWKyoRhfQtsnmqsnsPGEhGEjSmaA0kEoLJhu8p8tO3r1BzwakhSAlEIwqECAQlFyCiIIGlGvYwAXAWrpAkycQ0tK5HYVGXGB3BBWQICVYCirVwqEGVQAl8nHXiCXk6AMc4pFgmqC1xpZUAVTJ3GMwyBSIeNNFIcLCLck0xE8/6Bgg/wJYkiY0wmnAq2miWBOoGQrtTZgQs4KUU0SKTSYuDEqmDuI8CFAQIwSITsnYeKTQnKAI9F+WuqGgEzVUUB4BAtXxasIMXYTgYIk41AtaPDL/l2VNUBydCKwRx+0rB0oHAMEWunsrUZhobokMsRURXkKs6YKAhMt4kfQ5KByREiTQXcXZBgY+j6lozSNL2VpWEIAAAAAP0wRhv+xo6kQJSdTIhOA6i6ZWoBaTvLpLqTqXOhqrW3FfUDPm5DXWjiwHFQoZvALDUdlTKleduyaC00LECmkAxqfawL7P4thWAeQ+DcmNsbalK2vMxb9nrEVjLxbxYNTBuS/RQhaxbTP1bhgRRBuwJG9iaioEdHsTkTAcpNS//vUZEMD+zV2zPM5wCAAAA0gAAABK+3XMoxnAIgAADSAAAAEFJXhQr6JG3i9yCRcTc0QkEBfdI8aaqothUTPkkmnOKPnDqiEgsFX4QIubLEhlKAFRirKTQsvgmfIhZaIoCEJdBf1Jlo4iIQLDmAad4gMU2AVwgQUA0MykbqW9VMJHhSQRgGQiTfJoKXEyWJlpAFAe+IChxF4onBYKnc+gkTkLqCR00VLEBZdQFOKpV1jw2IOm09mbQ2yNzW4BXgEgueBmmthgNDdL9ewZAWi0xMYiXEUfGbsTEQHmRdfVIpQxL1Dqk4pixVAS+7pruL8LsIQw61lBLUHhlt2GMnV4METglGa93tQACIaOZEyLDpJBBZzsmQ6MHEIwQQnCo+RzcJfrN1JtKTHYG+C72lvu5zksMZqpfcWBVtYi15IJQxH59i7hbJDqlsutfC7l+piIztYVGgLEQYCRzgZkT7IepCtDQegZOV1C/ZEhoSlST6bqRBQ9RpDGy25bZVqEbB1SL7e9nxAdIhQNuMQbVfLL3/FoFE0ugIFmi6lJq3IgDpA5he4ikoRSLAIjFBwlJQNLUbGXXDjI4AEok8Ue2oXG0YtCGyXsZiASI8JhIJMPDFkjxiJwNAJJM7yoFSh+zUFJtQNIEGFXcMaQXEKEfVAjTBTFJJNdlglUKuCxgOMGmkZf4vOaBoHtBVWbct0UOKolJs7EuRlHBHErCXYRQS6BU0gUS0rHwT5TlUsZMAQU4sVZqmam4oOmHU0rGJYs5FRS9VdqC0MXoZIz5VCmZ2HAUdSqdZkSxRoERawwd+WTvtMSGgUd2ijYREAAAAFngsIAkI7gBgGcaqHpQgydBqjGWGOIJqueFJiLEcCcVUfeD3iiLpRJtIGd1dSwkSnlQ4Ul1xkVH1cFkztKXMVYo7McjDWVsRtRBjsCWnga2s2H3bjTQFYWSxhThcLA3VYipWiGyJiaZq8kasn+Y+sMz5kj7QfG0UmipqtcixZdMlc6TadMDJ8LHb9qbuJwF7GTqrp//vUZE4D+mt1zfM4wAIAAA0gAAABK9nbMIznAIAAADSAAAAEjLtTEEYE+ngZ6rcrI0xJhIwUOhpJ3xSoUqTLTHQmrWTibEk6uZsKGt6HGyuOrc11+mZpqpQl4UZGhhcTX0w1zJ/tmg14CqBKxXzXYNGlpjoloYpEo0iKKJ7WlQtmZmqiporGNQTobq5KGLwqXQ6zqGw4L8p7NjT5i671E7LI2Zpjp8wWnSrAxdYJw2zyuC2IqWsObdMN1m6OssK1yWKxShbrHH3Z+7ErZ2yuu5T8v1KRl38uQIEEKlJhMjBJnHp9iKM0XDONwjaMCFDrKrhgbrOk42Nvy7t1mjzIqOw5yygQdlaJaYLAmGIpsca0gEERFlLfe8EAUPZ44DEA4L7qvYY11H5nycyj7ep/O+lTDrTb6UiDasQjIjqtUHLLmqAooKsUdAIi9rAmbjjm/Q2bxI2OpRMBBx2SrcaMRfT3BQS5S/CUbCVZH/gdPgMWji5DsCTkhCYA4qBUaVN6Ut8XWNZhoT0gJRyArw/zPYxa7AA0whuKMMzBoagpaFRNE9JEq4TXQQpfE1U5UN3eRNAAmMA1Rf5ZxAhhKKquiBYogmkkKsgw2bQvOuMSq3yD6wqMysQlRC8RgK8qmLMKGoXo+s7YmDAO6oe16Pqxwyos5Y4FTtbMNKbjTo8uSMA4MnbpiBqrRiojcBAo7wU9ZQ6vDah6j6Ti95SXdRUp3tUxa4nUipTJHtBdZK1HxaLwSCRYKlWYd0MwAAAAOABfACFAQ5hkGa2XDAEIHWFToCCBpgEl+N3QxX+sMutWBicFL+QspYgyRhyS7jPfDbuRdkjJ1MpWoDDCrFmwlTNuIgAyhMAMVNKRZK1FLlsgyBv2XMcZQo+7DvNkUwTFU4XO47CEDEvW1QyR9cSPJWRCD2FoRgJzG0ELot9K1K1fKxp6umkswtYG6qRK9e4cVfKsyZTgNLcFCQylkqS19I+Lw9VSweBLgMStQSmo8vIs+uVWZi0Jd0yLSBROzTJSPR+Q//vUZGWD+pZ2TPM5wCAAAA0gAAABKYnbM8xrAIAAADSAAAAEBgUDtPsJmaiNCSNY+sM79KksXHepCeVTNAboqmkLATUFiqPwEqsqgPMtsSDAtPjIlRai+i2DTl7NPe9pEQLbl0m7+zJeCvSyLJXUZOXmT5cFU8ARxsapxICsatbWlOmapzsQZC3qwDTHXVsERWgvE1NOdIFZYNE0ZypBEplYdnDEmBSaYfuV8l2ZmQRACcwjGCkx4lw9DES0BUwEVA3CogGSGSRIukLAUyjiYT7rWd5xYw37EIOgZx1HleO0wBs7fL4cuWNceeKqyJerDtWbqu20w6BGQFsmJqqsxYurAizE14MrXZjD0LZRCUakr0x1or0WGXEgLTyUeyhgvzF1ppVssRYdFSh2GkqedhKRrE0QJa8tGbW4t0aQkojQuhdbgTIZBTsLAbRSpPocA7DvJCIbslLhCI65rK6wiC51hSRiiCypAIyl+lvzDTEg0JDTXcT3VkTOWzHAxCOC8muF+22Ye2zW0J7XmSJUobN0Qebgr5uqXiOq1IS/TisFl1I75dlYR1VLCqCDVA1fRVcDH1ryoGCUSYO4TY1bHMZSjMsaIvG7kPpUNDSVZK0to7DopB0gZukHA7cmaNed2y0yGmPK3PPDjhrjXNHpVI5W6ESh6ls8eEVVEwAAAAA9zU1o8E1FHCrSza+wJc3uCyxCQm3B66mrp8KjcZgKoHmcG6ruOSxw2U1G/SVWw7yPGSjSYSCIIQuBDViaqioCoNIoREhxdiaTQGQokrTLMLrL4pVJlrQZqjQXPUxiCuE5y3oGC1ssky4YQqumklUmUkNGVVnBWooKHLWCL/q4KM1kxk03SZ8MKQXctgrqgrw0qDC1q80wUpUnoUjeYhoggoicwjWOKR+BogKZpqSgAAnoEMMaCIhCMcDGUA4sdKoBdRwa8aliMCFABcnyDtoPncDTgYN+kgUB5jYVVChkrH+KrwgDQl/o2TAYoaAw0RHUsA0W6JGNZBRC01hIaHEi//vUZIQD+vN2y/NYwAAAAA0gAAABLM3XLI1jIYgAADSAAAAElMlTJhInLqLwq1pUNIiLgA0xfJzgcSAHiRuvLUUEQ2nk2gM5VVqIYlhsNiwlV5LHWEwtUiqj7s69CezTB4oDfKMJrLDtxgBMmanVfpUxKleJ/U/WpWuZothgA0CM449HQA/MO1sABwCwBiA8RCcsVLzoZpFgwQUuK0bZNqKLCqqpiKptLeFQZHKQM5DAUJjGXldZwnhiUMl8EyF4Dw9Z7mcJXrCp8NcIiWqiEJAsVBQfWk/sbWq1QtqoraLlKvAxgXLYEh0GumJlvy9SBoQsslUBEFIJ4ImLAizGeCghNWoAttACs1JtKgRgqWMoX2LDpdtLaA5LPFH30krEmQpMqQZknGUGILsOQFoJEIVFo+AhRCEBCwikvEcRiN6dqANFuACjUEgBYciAFmRQcVEkxMEOwFYqE5LEmtXQ1hdqARRJXIiHHkC8il6I6cDDxZ5AAiugcDQwIGqRLMLAoqPyARy6oOARHTdTSSRX0jqXqZ4gLAAKsaerOWsBlSPaolNXgKgSwQgAWuhG1lfrA0yE713ruXOsOXGEBLAm3VPxStraCBKBiceUTi5b5vFIsMaypdAVO4SJrqOBCJ2sIgnm0AQYsBpzEdQAHN5c5IyqsaVZuoACrMEDR6MNDCJMkiEERNWiuiSpoL/h5O0vqmWpdIhY0AI/BAWQLhaQuRv1SGQKSDLGmkxws0oAOEJiNTXiDXFV7SBCKVpfP6NJUfESlMU2B0Ja+GhgD+mFASAeqTaDCAlqmws0hMhkBVoapZk2hFku4bWKxAyJkOgYVDN1BqQQ9Xoj0nupEtSBEyIurXHKiEqCRywwoXOIFAWggMmeqYAmRnDCJ0JuBGiyKMJSpq6LrdlSCQobSOIWgwo8WRgMgBUQAS+ENUVRQiQigCK4kcABEyA6yNpuGIEg2ZCxXyAkOHGgM4xFHjl9ky0hAgQjQgcXrV0aWmMxloqQMeSkUoQlOuuxEFJZCuhY//vUZI+D+3p2yiM5wCAAAA0gAAABLTHbJoznC8AAADSAAAAECNBIQBYcXSqL8jhUbTgNYVlIkykZwrEpgpJ+FL1isnLroASF0WQDgQbBB4xfRBEjWXGRELqI8LvVvAooBU2iyqbDmvAqyg6i15wl3MPd+W8MbMYAAhXJlTGROcIhTLWEosUBSqj4sWAAgCCARGGjyIwAsSEQIXEViQBIPpvjSENoKOkjxQNdAqRcFJJXAOBVQZwjYWBY6W0UZJggeCXrRAbIgEK1Ag5N1oJepqgFE4KAhXhaEQWVUSJL+BqGBMAHzJhAJJA0tyFFjzUCwoMt0WuT7VWNQwIlE5B8q4JlFR7jlM5cOlZmKhWammIDAobEFKEt1XF8Fvi0Uv2uhyAElWtqoeJWN4GaCSTMdK9/mAqIDSyjwOWY0mRBWJL941jpXrACiQWQaO11q0NrHFmA1xfQsDZIYniTELC74ig7YAKFRkUSEK5S6A0hWSCnvY4vMAUAJyFgFobyo8teQvXWMLYqVVoJEhBIpNYs2nSFyOYoAmQp2pgha0Yv6w1wFdJGwS0VUAAIocmozZz0+WsvVBjrKvKgGWNGYqkRNrZZa1h/UcmjSNiiOb2SqdZrE30kSXLrODDK0nVtdlZY0AAMekJBs8Ak01ATncOMkyITSJFzQCSZg7sGELGy8qAlMQeURABz0vFpjWwNyDFTpHJrCx0dS9gc8rMgCApE6IMBRosFYHBMqaUFAIzTyg7voCwsYAYGtDCk6GMoWJqyteAAUl6TqQcTzR9LbKdBQYviNSUI7GYSae5jCBiJgAuIzgwAgNSZirXBkVb4BFcNaaQhlBlnC76Vc8LHKrpIP2EARNAQhWtRMFTdMx5RgNhpuHr0TQEAyTqvYkpky1JlkilYQsnOEgGScJHLBeCFxgFQ9PhXKlBrnDTxYGFl15rDgAEYEQQqWCTpCGXvAyIWBJSEApbVX6byShCI8YcGFzBYaGUblhltixbGm+h9lzDWJKhSBERCgYtAvpWVNlQJ//vUZJED+211yKM4y3AAAA0gAAABLf3bIIznC8AAADSAAAAEPqH8VY0P1RrVUkwJB1w0EzbpMtBLlt8m6IBV4rBBVFAIu5lSXocLGkd1BGMpXOGsCwJpjEQEUl6ntOKztNfBUMOoWoTH5TykV5+5XZrqiAAaUfk5pLh3R3lmWudAgWRA0pjxFlABArwYEEICoA4ZA1NEkDXesZuZhChCo8SyAUJCoCdCyxUBxnqZ0hQpSt0xEysBnACOMAwxggogcgANIZ4j6n3FI4kQrYyVIAAsFGIIgMoQiSVCzDQMiAxsu6InDwzIIqCN2GrLAo8grICELbK5GDZonIiaQjEkYGIHoJhl6UiTMJhirnDCCl7F2LgQ4KYsfRYR2ZlCytSuQOEeyKNRVg5oStg0dPtaBc1EAKGKPAQULBTRUhKNBELAKMGMxkmtpL4vUPOSqQvSKTOdxKQvoNBZKUPHrFrASJFIEhjTZzGQABUxQ6IigQjeMKQFRp9lyLBQeIml0QpIxhQaBzX/TVQEYKtLRpupJOSKiBV3DCwQcpAAsdQJmr+obPEoPBSA8YEXQL7s2XS0tAEw9HiBWLpfNfcpIdladqhbztommqJmrNGZMkl0aQeTkSHcBmCp0zmgOqtlzq2qU02qABsNmQwQbhhFgJHDhTUcT0NNY5EGvluAIcCS05y8rZlSFrVmqEiAwQhOQhHAaCNYygldF9dhhgiANI9m6SBiDsGVIoIYMQCjNCUOQFCAyosiiTeoRiEJBKaDRCM0gErl1zNMnIAugOIXEh4IBOsqmHBOYCgAOqACggEsQiQBMSISloy7qnnFZ8KPGiCgk6wdgFuAyCJSAwAkZYg827/QMjAzExiSOTzWOFRLoRSCh2OKOothQZER2EZyEytDAQdEMMmCuwlU3RTFi6mYkAu4jSspMEW4VgIGphJFFpQsBlZiGXaYZOmYq7FlrtQhTkHCLGaSIHoZI5qbLnVKVTqYq7LAUhUshkZUQs5BxB9Cemc6TSE0laU5TE9crMFV//vUZJAD+zt2R6M5wnAAAA0gAAABLwXbGIzjPoAAADSAAAAElHxZKB0ZTDQDNXaEnEm0ShXan+UEaXWRsSZdhOXqQqjKfbS1JNxbV/G/gemkKG6+HEb1QZdTtZNxijX3cclnzIWVW2yyypRiJNogA+aj8fAQheA1wmPoDjLMHQC3YJJRnMMwLABgIYQEAtNdNoClDAQuQgnRLcJVEs8ChTBFQ2HAUN5ouCEQSdI0vsz0IpNQISFAcy5RcUzwVhjBIL3FtFMi74XRDlgYAY4QCEFSwTWNJmISjKZ7ZyFoKgkEwFS8xbVCMwuwMYIVBg0m/akFD5GZigVJbxDFL1FQeuOYIlkh0clqGMwsIikbzJauuTJBmgyIksaMhKdYdODsoSlVJxxQAlE4oTKhCQvipivVEZNxMoFECyUR1MiRC5FdiA5kEHGUUErmRwYkmG19PodDR3DBHpHkC/q8UwwuIkMAQDBIOFI0kywEGECR6VoOVBC4cIm8ia+7cy2IWDHQCAMiJEYzIy5yhzC2KpJooxZQJImFSFrAOGL/AoJV44KrC0wZEd9pKKidTfMlSFVc4rIU6IemoHHlWitJWRLJujUASoYis9OFQBxVVkOtNF3BexiCZL0l8WCpwruaq/pZ1Ta12goykAAAI4QVXUksOqg50Aiy2VPAkKWZLpgICtg4ESMAlLxFQCp4dhwtAc0hZrXVIG0IkPqdYo0EKLkijDIoAqBQVpJhmU6PgDUQOhZxLgEcBZBQstSaEhkhGWKlyYg5kkBz6CYMYCMwIkYbwcsRFg4suICojJLN5iuaAxUAXSGjjAY6Qj4xcKDmQwZo4FTBSK30jRxNJRSYBJLYMuAVy3AUYIDSgEMhAybjkgAdCrMgCCp4KAbZsEnHT0ikMg4cASGiMJEjAQyQYA5dlBlDcEhigq3QhGMFSRiaK4YU7JjCAU0mMQ7gkVHJYZFMKE3jFGBxsEMqBpgXHKzEMU6hAGZQqCIBRCQ7WUbHEQqMchK53UdZWlg6S2RGIHOo//vUZI4H++N2xSNYynAAAA0gAAABLJHbFIzh/wAAADSAAAAE/LJV+HQqWmYCpSj69iRTDkc0EcRZislZajDgCgLcWgkQa9UUkKG6MWU3ZkzW3A8BIvuQtEEArnftS1aSTSsIMJJBIAW4n0u6KK0oBEj4eS7R5WcEAN0W7KE40MlTtfgXYjtgpAJRCgAFbAgaApG04xQUWJJlsFzoJSgFAGwxVZL9sJVHaXxQEVZR2eMFACRTwpEAocyQFqoQrAKKhw6QhEuFKUoUMAEAAVwE8gIHoDACbQVObuk8ABzBLBxqTxlqDtosKIihqstrVSBChBaZiAFETDDDEHxUhH0SbMQIFkFuTFNBJ1qPSyoccKuYSRONqAuBea6F+JEpdkQAUJgiCFgaEsEBaEXXHmvdEVTQSXNAQ1cpDEoVAzTF5U9yZiE8lmkQRWaKg0mNDCgoOCqqLaSzDDotKvV3DDYg40cdMUKAArOQQumSNlSCR6wqFW9HFVAEpdFMZFIKAeKDFD2Is+QhAUW7FyQoOHxEhG5PYKjCFJfwhczNWKx1W53FMmmN1BA2slzX1RBUOa+laLkLoLk0jybyHI1BB8GAeCcw0uZc0gEhL0CHE9TIHAdhxkmBBoIziMp1AnQOMn4sFyBC2C3LzplpOqQAAG8hQLUcnDw1/u+3aokMHJYi0gHKLKlmEq0JYVBAbE0GCqs7kRJNK1NDFEGkU1BIUJqAA2XaALjAIAHNNYlQDCpmlowKIEgGFAYpc5TJyESUyUqGVGlAWaVQHRwKkbbAZKokWQEFDM5yS8Cb5doCKiI4oFNVcilMMRTM32AM2ZkuOtHiOIEWnGOCHJrmVXBGAIIDfU6LYryUcCANKKinEQloDEM4sYBIcpgZAgkSOAbiuIQ0jCzZbKYymw6A1uQiQUQXHCjxTeNCAsJCwyoUUOgGGCpVjA1Uyr4tMYToHLxSDTcVPTrBPYzmHyVhCBgaajMEj1DUb0GU8kekin2AJhoDKHLVKhCXZd1US/whRoCBAzwG//vUZIuD+052xEMZxwAAAA0gAAABLiHZCwznD8AAADSAAAAEq7aPimSq7qOwkelqjxHmQKbLlLAX9Rxd5VyIKarxJ0Exkx5lwE+lbIspigYstkMTWu4i2H6SMYgoenKp2XBTEQTKUpuNfedzmlNajyl0deKQ38QqcAIkWFxQeKAyoNEBgJymF0BUGDC1wooIRRkph4GFNgCViReyBxY0DshTdNMRRQmRAQpMaHmh0IMHUUUoACwIJM51iQNXMiAR1AGUECD0qb8cjAgTMAM3mxEiKKDsgKAA0pZEifHgQUaAQQAuwdW1L5YUtKnMYZIATL5G/QYhiU4tADmxJtXhzsIJtBTXQDgpK4SixpsBhH0CchcsUeYFDXVxKovKlO7CwkfVREkgQ5cx3ok/iIAK0ioRfhgZgYWqKiVi3xP8qBJBA7aFZcwOMCjm1hUEd0N+mIXNFRqKgyqZIGQggbmHXLiB6n3AgR5DvoKJnKlft5GAsrVeIVJCjynabuOiVVEJUFx1bS3RTsJGCWlFS4SAELHfhM5niPK3C3AKTDRQJW1ExUyfTgA0bOUB7NFpMGZmCgsRTOY0odEmBNushSpUJb1KhQCNNGWc1xkDH1JVkyVhgYPRadcLcWavau5iatqjYYh+oyshvMkKAACyVjw6h2l6mKQpKFIhYVM1dgkIMICII7IOESog1gGuTsDnBvG4CziUwLeA2iihpICQGM+ZA0NkLZAAXLJmCLEyzBkgyR0sUAxzMAhkWIXUhOEmgyYRQspUppRnLypgm7CLpzYNBQZCyA7QYoAFHGCGwFAsAJDgYCtEBx1A6IOkUSR5dAuWTkBMwA8vceEi+BIzMBKK3Vfg0YUYGOHDCBhbZ5EfFfJEj1TaaLGy7sLWAsBUghaFiRlBxxy1xACGS1C/QKMEBUTjyJ4sZbwAmHZWVEpcnShUIyFgqZ8rHCIZsMKplK0KVtG8TEzKAumI3FpgzKgjwN1sL1L5LpVrlQIagqpqj6tFNoEDg1HSRxRv1bE2mnqG//vUZIwD+0N1wasZxSIAAA0gAAABLg3ZAwznEcAAADSAAAAEKPFqVmqVMkYgkevNWBDgzFksMuqtlOVcDJWEtAnn7FROMW7LglzYASDYAuVr6ZaNIFEnKzBACJIWUqs05dIgGudmzDEx3IX8qqX9iN5bTmygASAYxK6BYIILXuMDE4z7rNKH2UpnBAw68BqmMigEFNVUBHTIyTQEsYhVCADKHMgMYNFjgcIGXCxqtBWEChxGtKjPGAxybxfE6SiEQ2lQaoZJUDoZmCCTYGEMaohqEnAaaCYGcLOhYQQBkg58SHKqmvTgadzh18KomAcjUluHEB0xzhEyABOKFwYGpMHig4IwDQEKGOt+hzIkCzxF8oMpsJHLIIt04QScAAMLAgpdEvgCipWgycyjuj6XmkzEyRkbDCrBLTCgUag1QILEg4whdKkyQMYeUOplIYZrxqaiaQkSbSiCCEUwFsSLShcaO7VWkMgRCV0OgRGZMtpQBAtLuFuqt4eIv6NKWw8nGlA3BQYqhRylCBsUn060IgxsVLqO6j4IxKANq4rxP+haWpRxYZdR4YYyFzFVIutBG1MFmEJWo8jPkuWaPqrYlUhPRTCwl2t0WozlusLfxgEygFVjEjJHKSiSwxlU9smTkRcY5FECBQAATjQ/MUJOJV8QGlwTCskKioMusiIoMp2i2SAFzEuRZQKAJxFgUDEIEwdebCq5TGMQbRAEtQMJRCRxjijISbiIRjiBQAVSN0gxJTHHQfUkrC5ZjkBBoFAMQcZHakKGkWhAopms8wWjRUBVRnEmYyClS5EAHcODjxEGOxAkQDOobqKFGgyUNOo4gkygWlu+5iKCEojFlUhxCAHDIGBAkV1OUwF4gxwYQzkEIkTVIuaKiJnrVUMB6n4SMR6FCiAywYw0qnXaMEERWyIEE7lgVAUcy6azEclfiA7ggQUPhZ40VrhZtbReZ7odvq6T5LpFr01EzwwoVGCkqOjQRUKICe6539bMrCqxm0mZehGQiL6iwXRZjOOyqVnb//vUZI2D+212wEM5w/AAAA0gAAABLo3a+qxrNgAAADSAAAAEClM03Is+8oeNGBOppiRSsSKTT2aLkKJMOgJ5lfLOf9ZRfGZZ68Ky3uQ7wMqqmYu5eEEKas4Yk2iUi+5esOsIu8vgttLpiyfr6r3eZAUqvFa0jsgEWEQ8SER5bnF0kxHEvA+iESvkf17KTUDaOeLBsQSwW+f3ApxoaAvhY6apnoAVhjQqZkBtYguJTDiqUmQLAaWFBRVpGLImMOgZCFuRGADnyyyMwOlLhRgxBVGgeMF3BUExYjFKNEMdTGFk5Gcm2CLBjUiThirCKFhSOYKZMQsHFm8OLKxRCItmofCzFYS/DhUGR0BOFBOhLLBTvqDmAE7y9wxMHYgUlicrdNFZLsUAEjkbS0zMU6n4ESylipi3qqq822AyhMMrCLKEqxgQhCihRgCGGoBiyJtW9uBkhGWIgHME0AqhQpfSDSyGvqKipThKuRAEAMeZAjyrI0JWxaT3uIzmNKOqWpjIVIBpEomkxeVTSKVhRWSvbgo2sZIVcpeVf6lzK4dYkm+sxBJBYYKxJajlrLAAKYrjM8XMzeTPuX9RwWAShau3ib8feiWLnWoWiQkMtUzBQ6SLDoMUZC6Ra0EBqVIPJSkwqX4kCjtGS7SwuV4O6Z0FmQgwgFLsiAMwABCMxkiGSVJhEhlvJgxtNovCkwVmoUmMgbvRbsLIAR4GpJvtJBiQK6V8CCDLlBgCbgjBCxppPkzJEeegBgpEwMOaiY8HEgCKDF5UGF6gaELBIveYYSTBTHjREMGSwULl9gYALRAgEBSpjAikkyiIOlOJI0ZhQeCmIBHBQK1NB8EojDiVRpdiIOMACYkGBWyFsi7hIESbTRSvepWpMgtwu8tKBug5KgowNpJdCHwMVpSDqpV6Aowklr7qo+ockMh14Ka5TQSkyNpeoKnJhOsl0thnSw68kxhkxsG7LmyJYiG74IisPY2QiIlA0xb5TZCCGkhmnL/SpZ5ByE9XLMUYkEylMjYKidG5//vUZIqL+6N3PYM6xjAAAA0gAAABLaXa8KzrGEAAADSAAAAEK8T4NYRUuw46i2HWrq/eiDFGUc2bK6Gjy2hSCjbaL0kaJrPV2NaXq0qWK1rAF4lD1NShI+JDY0hAwU4U31bCEYBNDbKFYYARNXamWIRKkZs05g64CCJjMkqDtITXunehh0xxzmJTJAhAgLL+gwQhPdYRKkIi8RGIDiRogskYw7MiA1BFDit4jMRODqCNlH8MBBy6OoUHHjQigojitxBR10RyYl5CVkkMDEBgIQNEpuCoduaR5hR6Wqj4KNJCIlBQ+l4WngY0R92x5WIXNDEus9WHEBkzANNHZdQKMFcifA6qAROUNq0wvNijOhehCiuiIBQF+E6bgVmGdZSoggDL3P8luuxbSb40lCKjTIS+S8eBAeCUEzg4qGLePWgBRoKDl6W/SuFUkUUJyVAJIW6ITDTlTL0awnIFVlt0TlvjIgiyjKtojAhsX+L1CAydShhCINEzRuaq7DFAmUM/V6krfdBKNC173ijT6NcUoUBhtujoy9QZjLoPGhEX5VpdovrAjF1kpyqCKAoA10CoW/TpcoHFVQHtrQUXFABVC+RwCsIAKsRYZQ0EIFBIdVBmhr1B10IXbMB4YSbLqBACcIoElKgBSJHDmNgVApatWjUgCL5Ig9yEeBmYWCYOiIJNAMsw4kob1F7hGsSAFcgxRf1PVxATQDaNyC7R2giEmAKoJiMmAXhtiK6MiQAMBU1GDGdA4MVQOtsyh2IIwmWsnk7gtUl8ZYAQEDKRJMwDWgrnTHBiqVhoArQStF1TGDKgyujGDLzCItI1FtDkGOq3t0MQgLJEagAQwoFRgpj4HUCARX4uEkA+5UIHGCgEyS/y6QfQIXCC0yPgJBR2XNDFiIq34KbsqsRFbo0KG3imFjMlJBK3CIxegaCspP0s+hwV8piOEN5BUY0xCUHcCTgYoZUhpDKzy5oJQ1BUj8rAplMQVOugsqAitmVy5LDES1WydpaWqiqcsfWGi7GnUHAI//vUZIeJ+4d2uosZxbAAAA0gAAABLi3a5szjO0AAADSAAAAEDi+sTYqhC9pfheCYY1FPpMdOlapZ54GsKApwLijhggEKSYABWQpTCRi2L7F4xEIHbFQFqkHnmmA4JS8hGIwCQxUSmCsRh6IBNCD9KwJApUg5L7AahUSUaR0ByTnFfDyJ10wVkEhlUikMCIqUBcU0HTGNYCTBOeRJjgSga7AUSvgIEXyWZbInyHSQOCnQdKaiBnCAMAssYEZjogbklITtVAXiR1RXfc4wxYY0GAuOCzj+PFghYE4Wg5YDGlbZbVZrbAAzut+DBghZgYAUA6gYlDVMJj4WCXeYSChGIoXcSrFiA5jfuYNWReN7ju4PCnEQCS4U1dICmgFHJXCBQd5mzWJcwMa6y4wwLUIrFUKrR7TTAUFUAUCp0PEZuhJb9ShAbFTGAChKwLCsVBzFDEdk8S4qyFRKqpVGLZkcx9CSVCzicimSmq/AIcmSqVqqEJCJ42BtReVPuIrPSMRigFViZKwrDl6IDn+Ygpi5KYqlDBl03lz0atkDu2sh42EpXNzQvd1makW7MAVKkCnqvV0UhFHlbkOjPlFkr2uCgqkAKEnuHNAgRFYIOMESAnUCCCAQo1LdIOtbLSLPSBYGBhhR8mOMkUwgBkIlgLRiTRegDCJCQxVVACrKACwphBglIBPpDCwS5V0LcXKmwgJV6LBMNQVixVBT6Ya7aBiqpmvFuS3AkmBgzQbASAoiV3IlF2jFAMMdZ6tw6IHZGCMvEyETBgDIguE11dCTCno8XZJkwukgALhF9Eu0oT1KO1Y4LQcwhxFsiVwuQhUXGAo21TDNoAF5/YYEAWFJLsNLZADYMAnwWSRMViQnCAokpL1EVAUmc0FhJUM/jhKPmgoc5lKAFMhFMvi9qtzI2YsxCAquaASATDSMX/A7wsGAKHDBTVZrSRxf5tFBTLhIJDWXAwYq4fMhC+yIRe5cyERd1wJYokUPUCQlNeaK1pw2TMFlrdGJMNL/KasMb66lU2Ft//vUZIQI+2p2ODM4z0IAAA0gAAABLd3c1CzjNcAAADSAAAAENonrOXdA0YiawjLl8ylb78q9XUoqpBgsdSKgJKl/FevisGXNp2vMjLWwWIgjJAXMthxEPQhImjLguw3NUKCqLrJS0SrC2yBQGnQ4ITBZsUUMwQGuAq40VjKEMECGThaA14XDQVWgYIZJQADCeXolowNEsREFnFDjcRZAKkF8ncVXgxY6d4qEgcjkVimkyDjWMLaGklDioQc9H3xhwXzAgTI0WGBmwMiMXyMoFXIITbYxPDhLFGRsEXOlTaCCx1krEYCYikA/QQ8ACCIu85AjCFQGlyYSniRJa5V6mqQZuSW1p3ML5NgRxW/IWxM9XiqBrKPzAVytSf5isMJjBBkj1KAhYQ3BKpwRYzYlAnSYKSAQlIlQCpFQaXJnKyhEBoJa5BMXKV0vhLpnq9xGU4DLcreQQK7S4Zew9AcwJSBNe/6ESSqzVSN7aQhTqMIFGNsa+wUCXZSVL8r+LvPIzYusvl/C7z/JglsWktqtKCmnO4/zV0Mm1QxFiXsWYl202LDgCExkyaabZf5sCGZKKWlTzMUwEHoIRK0iNBpAjHDiEUCBFHwIwIigx4CjmECsYvGZxQiPHnSA87DwAeYRpmPJ7iAQymwQyYgJsUmESSCGmEDAXMnuqkwQwUYaKbGQ7iGRgzxkSBnWRnB4yYzdDgioUBCZxjQrWmIBAKNiylYkFi05Qll6ViPwKc8piWVBICmjt+loIDhQKpS6qmLIzEFAtfyPUlStU+Xeh1TdeKAJTZIZraYrTTRGGASoaTBxpIlaxd1WlsrsTTzwYOAlBquljLhf9GNMtqMmYhA0NAwUzB1Z1vy5nKKrxNX268ONSIgIkiavlQGURJcyFqVRfJlBe4WGfkOARyISRYUKBryLZJfJ1NOTykzQ2kNXTRRVVVMgsINLRBYYBDMjiaYrGhACAlV5uKrc8ShrUWtqXKA3QACxFgBAOkQjlOo8uu67MF5I5OPD7Kg4J+UVmMp7//vUZIOP+253MgNYynAAAA0gAAABLVXcuAzjOcAAADSAAAAEJhlQYaGWvAakYSQAoOICkj0imwDpAUEQBiUK+h0AWiQ+Gly7qAgICHTDBYc4hPB1KSIERaErdLUf4UBSEpBVAAKmFK3oQKOjJumU2HMiBsGAgRsQkGCEFiyqianKfgBAC6IsO029fYmUJmF0R1hdwlLAxQyAZagVIkqAoEjBwYQaIDyJAGgM1CphnlIXqUFklM1GC6wwAPJNcZ2XZAg6iS5pQsVjTLl4EwSmSCFEV6VMwgKRKIIOKgrHVyllWbKUo4uy9yOKttEmSmyp5l61AKBST9pCmIa7qIt0Z1BBqctUx5lsGhQIQGbYAj9RrJQGsNRRYc/oVAikx8KFEohYaSLDErllp8sFcpTJLZiSQzjMubi2QwqUDaEyJpZgGEJaQpJy0fZUgCjaxYGUcTfXghKS9L6ALRbJ51FlfvZK6VYJQpYJhbUEA0NK64/SVKbiXTg7sIIlSmAqIhepSmUQExtDVGZSTZ3EbG6rWQsFHFn7QLDC1sN+EFUkjyDWA7RnkaaxpmERRbFeq2gqIXmZGqZJwyyzqPCowVWNwUHBPUYj4CxABpEYgODCjFAKpI9qrGZ9R74GuYZoil5otET5IsZ5BgRnBKbGJyCmEaW+Uyb7tUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVRg89uzIUEui/BspBZsHWtGBALWIDbJAy0mHoKvA12UOVBr2taht1WHKrNfbWqvpj5Z1giKzXZS+gJAV+ijFIfE1F1I4hQ5TUE2UaynotSREeEdMAxkSJqYKUPVA//vUZC4P+ch2qAMvxnAAAA0gAAABAAABpAAAACAAADSAAAAEkqPIYJiA2kIFyV7gW5VkFOFTRYTmSlGHMqoBBiiHU9uhqSR5BU0fpCTYGMSE1R6lOpFDIfxlRoYrpNU8rU6aKpN4I8Q4L0sKeJiXgkwkpdCuJynC4kiN8kqKOp/EfLoeosx0l+V6yhxusbipVgtyOUpoqRDXSHIc5mi4zDeKoeQXpkHEykqOsQ0qSGhfGmClJwAnEBTgM4WMBNdhxo7DuKjwAGMACHQcWmQ4oDS5KCJJYkOUAWtYa0hkqMxJSPA0Qq4M0DCl+baPK/WYmJ4O6FWHOAZIGLAVW1iTOp5MQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"), (character) => character.charCodeAt(0));
+          const forward = await paperAudioContext.decodeAudioData(bytes.buffer);
+          const backward = paperAudioContext.createBuffer(forward.numberOfChannels, forward.length, forward.sampleRate);
+          for (let channel = 0; channel < forward.numberOfChannels; channel += 1) {
+            backward.getChannelData(channel).set(forward.getChannelData(channel).slice().reverse());
+          }
+          return { forward, backward };
+        })();
+        const buffers = await paperBuffers;
+        if (request !== paperRequest) return;
+        activePaperSound?.stop();
+        activePaperSound = paperAudioContext.createBufferSource();
+        activePaperSound.buffer = reverse ? buffers.backward : buffers.forward;
+        const volume = paperAudioContext.createGain();
+        volume.gain.value = .7;
+        activePaperSound.connect(volume).connect(paperAudioContext.destination);
+        activePaperSound.start();
+      } catch {
+        paperBuffers = undefined;
+      }
+    }
+
     byId("open-suspects").addEventListener("click", () => {
       byId("board-reply").textContent = "누구일까...?";
       finishDrag();
       byId("open-suspects").hidden = true;
       suspectBoard.showModal();
+      void playPaperSound(false);
       void animateBoard(true);
     });
 
     async function closeSuspects() {
       if (!suspectBoard.open || closingBoard) return;
       closingBoard = true;
+      void playPaperSound(true);
       await animateBoard(false);
       suspectBoard.close();
       boardMotion?.cancel();
@@ -2278,9 +2665,9 @@
 
     function playResult() {
       const frames = [
-        { stage: "small", line: "", duration: 1000 },
-        { stage: "medium", line: "", duration: 1000 },
-        { stage: "large", line: "", duration: 1000 },
+        { stage: "small", line: "", duration: 1000, sound: 0 },
+        { stage: "medium", line: "", duration: 1000, sound: 1 },
+        { stage: "large", line: "", duration: 1000, sound: 2 },
         { stage: "suspense", line: "범인은...!", duration: 1500 },
         { stage: "reveal", line: "바로 당신이야!" }
       ];
@@ -2289,6 +2676,10 @@
         const frame = frames[index];
         const reveal = frame.stage === "reveal";
         result.dataset.stage = frame.stage;
+        if (frame.sound !== undefined) {
+          stopResultSounds();
+          void resultDetectedSounds[frame.sound].play().catch(() => {});
+        }
         byId("result-line").textContent = frame.line;
         byId("result-detective").hidden = reveal;
         byId("result-art").hidden = !reveal;
