@@ -156,10 +156,14 @@
     .comic-heading h2, .comic-count { margin: 0; font-size: .85rem; font-weight: 800; }
     .comic-count { color: #efc77f; }
     .comic-frame { position: absolute; inset: 0; margin: 0; cursor: pointer; }
+    .comic-stack { position: absolute; inset: 0; isolation: isolate; z-index: 0; background: #392a1c; }
     .comic-art {
-      position: absolute; inset: 0; overflow: hidden; background: #392a1c;
-      --comic-image: url("resources/comic/incident-1.jpg");
+      position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #392a1c;
     }
+    .comic-art[data-active] { z-index: 1; }
+    .comic-art:not([data-active]), .comic-art:not([data-active])::before,
+    .comic-art:not([data-active])::after { animation: none !important; }
+    .comic-load-status { position: absolute; inset: 45% 1rem auto; text-align: center; color: #fff1d2; pointer-events: none; }
     .comic-course-link {
       position: absolute; z-index: 2; left: 50%; bottom: max(5%, env(safe-area-inset-bottom)); width: 80%;
       transform: translateX(-50%); border-color: #6d492b; background: #f6e1ac; color: #39271b;
@@ -186,7 +190,7 @@
     }
     .comic-memory-spot img { position: relative; display: block; width: 62%; height: auto; }
     @media (prefers-reduced-motion: no-preference) {
-      .comic-screen[data-chapter="incident"] .comic-art[data-panel="1"] {
+      .comic-screen[data-chapter="incident"] .comic-art[data-panel="1"]::after {
         animation: comic-fade-in 1.3s ease-out both;
       }
       .comic-screen[data-chapter="incident"] .comic-art[data-panel="2"]::after {
@@ -906,10 +910,10 @@
         <p id="comic-count" class="comic-count"></p>
       </div>
       <figure class="comic-frame">
-        <div id="comic-art" class="comic-art" role="img">
-          <div id="comic-memory" class="comic-memory" hidden aria-hidden="true">
-            <div class="comic-memory-spot"><img src="resources/img/rabbit-plush.png" alt=""></div>
-          </div>
+        <div id="comic-art" class="comic-stack"></div>
+        <p id="comic-load-status" class="comic-load-status" role="status" hidden></p>
+        <div id="comic-memory" class="comic-memory" hidden aria-hidden="true">
+          <div class="comic-memory-spot"><img src="resources/img/rabbit-plush.png" alt=""></div>
         </div>
         <figcaption id="comic-caption" class="comic-caption" aria-live="polite" aria-atomic="true">
           <strong id="comic-speaker"></strong>
@@ -1217,6 +1221,52 @@
     let comicPaused = false;
     let comicTimer;
     let skipTimer;
+    let comicCurrentLayer;
+    let comicNextLayer;
+    let comicRenderRequest = 0;
+    let comicLoading = false;
+
+    function createComicLayer(panels, chapter, index) {
+      const element = document.createElement("div");
+      const url = `resources/comic/${chapter}-${index + 1}.jpg`;
+      element.className = "comic-art";
+      element.dataset.panel = index + 1;
+      element.style.setProperty("--comic-image", `url("${url}")`);
+      element.setAttribute("role", "img");
+      element.setAttribute("aria-label", panels[index].art);
+      element.setAttribute("aria-hidden", "true");
+      const image = new Image();
+      image.draggable = false;
+      image.src = url;
+      const ready = Promise.all([
+        image.decode(),
+        ...(panels[index].rabbit ? [byId("comic-memory").querySelector("img").decode()] : [])
+      ]);
+      // Preloads may fail before they are requested; renderComic handles retries.
+      void ready.catch(() => {});
+      byId("comic-art").append(element);
+      return { element, image, ready, panels, chapter, index };
+    }
+
+    function preloadNextComic() {
+      let panels = comicPanels;
+      let chapter = byId("incident").dataset.chapter;
+      let index = comicIndex + 1;
+      if (index === panels.length) {
+        if (panels !== incidentPanels) return;
+        panels = investigationPanels;
+        chapter = "investigation";
+        index = 0;
+      }
+      comicNextLayer = createComicLayer(panels, chapter, index);
+    }
+
+    function cancelComicLoading() {
+      comicRenderRequest += 1;
+      comicLoading = false;
+      comicNextLayer?.element.remove();
+      comicNextLayer = undefined;
+    }
 
     function clearSkipHold() {
       clearTimeout(skipTimer);
@@ -1228,7 +1278,7 @@
       const comicScreen = byId("incident");
       if (comicScreen.hasAttribute("data-fading")) return;
       clearTimeout(comicTimer);
-      if (comicScreen.hidden || comicPaused || document.hidden || skipTimer !== undefined) return;
+      if (comicScreen.hidden || comicLoading || comicPaused || document.hidden || skipTimer !== undefined) return;
       const { duration } = comicPanels[comicIndex];
       if (duration) comicTimer = setTimeout(advanceComic, duration);
     }
@@ -1240,20 +1290,54 @@
       activeComicSound = undefined;
     }
 
-    function renderComic() {
-      const panel = comicPanels[comicIndex];
+    async function renderComic(index = comicIndex, panels = comicPanels,
+      chapter = byId("incident").dataset.chapter, title = byId("incident-title").textContent) {
+      const request = ++comicRenderRequest;
+      comicLoading = true;
+      clearTimeout(comicTimer);
+      const status = byId("comic-load-status");
+      status.hidden = Boolean(comicCurrentLayer);
+      status.textContent = "만화 컷을 불러오는 중...";
+      let layer = comicNextLayer;
+      if (!layer || layer.panels !== panels || layer.index !== index || layer.chapter !== chapter) {
+        layer?.element.remove();
+        layer = createComicLayer(panels, chapter, index);
+        comicNextLayer = layer;
+      }
+      try {
+        await layer.ready;
+        // Keep the old cut until the decoded lower layer has a paint opportunity.
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      } catch {
+        if (request !== comicRenderRequest) return false;
+        comicLoading = false;
+        layer.element.remove();
+        comicNextLayer = undefined;
+        status.textContent = "이미지를 불러오지 못했어요. 클릭해서 다시 시도해 주세요.";
+        status.hidden = false;
+        return false;
+      }
+      if (request !== comicRenderRequest || byId("incident").hidden) return false;
+      comicIndex = index;
+      comicPanels = panels;
+      byId("incident").dataset.chapter = chapter;
+      byId("incident-title").textContent = title;
+      layer.element.setAttribute("data-active", "");
+      layer.element.removeAttribute("aria-hidden");
+      comicCurrentLayer?.element.remove();
+      comicCurrentLayer = layer;
+      comicNextLayer = undefined;
+      comicLoading = false;
+      status.hidden = true;
+      const panel = panels[index];
       stopComicSound();
       activeComicSound = comicSounds.get(panel.sound);
       if (activeComicSound) void activeComicSound.play().catch(() => {});
-      const art = byId("comic-art");
       const caption = byId("comic-caption");
-      const chapter = byId("incident").dataset.chapter;
-      art.dataset.panel = comicIndex + 1;
-      art.style.setProperty("--comic-image", `url("resources/comic/${chapter}-${comicIndex + 1}.jpg")`);
       byId("comic-memory").hidden = !panel.rabbit;
+      caption.hidden = false;
       caption.dataset.panel = comicIndex + 1;
       caption.toggleAttribute("data-rabbit", Boolean(panel.rabbit));
-      art.setAttribute("aria-label", panel.art);
       byId("comic-count").textContent = (comicIndex + 1) + " / " + comicPanels.length;
       byId("comic-speaker").textContent = panel.speaker;
       byId("comic-line").textContent = panel.line;
@@ -1265,10 +1349,22 @@
       const nextLabel = comicPanels === investigationPanels && comicIndex === comicPanels.length - 1
         ? "컷 넘기기 · 단서 입력 게임 시작" : "컷 넘기기";
       byId("comic-next").setAttribute("aria-label", nextLabel);
+      preloadNextComic();
       scheduleComic();
+      return true;
     }
 
     function startComic(panels, chapter, title) {
+      cancelComicLoading();
+      comicCurrentLayer?.element.remove();
+      comicCurrentLayer = undefined;
+      byId("comic-caption").hidden = true;
+      byId("comic-memory").hidden = true;
+      byId("comic-course-link").hidden = true;
+      byId("restart").hidden = true;
+      byId("comic-controls").hidden = false;
+      byId("comic-pause").hidden = false;
+      byId("comic-count").textContent = "";
       comicPanels = panels;
       comicIndex = 0;
       comicPaused = false;
@@ -1281,7 +1377,11 @@
 
     function advanceComic() {
       const comicScreen = byId("incident");
-      if (comicScreen.hidden || comicScreen.hasAttribute("data-fading")) return;
+      if (comicScreen.hidden || comicLoading || comicScreen.hasAttribute("data-fading")) return;
+      if (!comicCurrentLayer) {
+        void renderComic();
+        return;
+      }
       if (comicIndex === comicPanels.length - 1) {
         if (comicPanels === endingPanels) return;
         if (comicPanels === investigationPanels) {
@@ -1293,16 +1393,11 @@
             comicTimer = setTimeout(startInvestigation, 500);
           }
         } else {
-          comicPanels = investigationPanels;
-          comicIndex = 0;
-          byId("incident").dataset.chapter = "investigation";
-          byId("incident-title").textContent = "03 수사";
-          renderComic();
+          void renderComic(0, investigationPanels, "investigation", "03 수사");
         }
         return;
       }
-      comicIndex += 1;
-      renderComic();
+      void renderComic(comicIndex + 1);
     }
 
     function skipComic() {
@@ -1311,9 +1406,9 @@
         return;
       }
       clearSkipHold();
-      comicIndex = endingPanels.length - 1;
-      renderComic();
-      byId("comic-course-link").focus();
+      void renderComic(endingPanels.length - 1).then((shown) => {
+        if (shown) byId("comic-course-link").focus();
+      });
     }
 
     function releaseSkip() {
@@ -1430,6 +1525,7 @@
     playTitleMusic();
 
     function showScreen(id) {
+      if (id !== "incident") cancelComicLoading();
       stopComicSound();
       byId("incident").removeAttribute("data-fading");
       if (id !== "intro") {
